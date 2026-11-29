@@ -1087,6 +1087,7 @@ class MainWindow(QMainWindow):
         self.rule_fields["trainer_theme_mode"].setEnabled(self.rule_checks["randomize_trainers"].isChecked())
         self.rule_fields["trainer_evolution_level"].setEnabled(self.rule_checks["trainer_force_evolved"].isChecked())
         self.rule_fields["shiny_chance_percent"].setEnabled(self.rule_checks["custom_shinies"].isChecked())
+        self.rule_checks["roll_starter_shiny_in_game"].setEnabled(self.rule_checks["custom_shinies"].isChecked())
         self.rule_checks["seeded_shinies"].setEnabled(False)
         self.rule_checks["unique_shadows"].setEnabled(shadows)
         self.rule_checks["randomize_legendary_shadows"].setEnabled(shadows)
@@ -1277,6 +1278,7 @@ class MainWindow(QMainWindow):
         self.preview_shiny_status.setText(self.shiny_status_text(self.current_options()))
 
     def shiny_status_text(self, options, *, xd=False):
+        from .engine.shiny_rules import rolls_starter_shiny
         if not options.custom_shinies:
             status = self.text("Chromatiques : règles du jeu d’origine." if xd else
                 "Avec les règles d’origine, les starters ont 0 % de chance d’être chromatiques. Pour les obscurs capturés, c’est environ 1 sur 8 192 (0,0122 %).")
@@ -1284,11 +1286,11 @@ class MainWindow(QMainWindow):
             status = self.text("★ 100 % : starters chromatiques garantis.")
         elif options.shiny_chance_percent == 0:
             status = self.text("0 % : aucun starter chromatique.")
-        elif xd or options.seeded_shinies:
-            status = self.text("Statuts chromatiques fixés par la seed.")
-        else:
+        elif rolls_starter_shiny(options, "starter") or not (xd or options.seeded_shinies):
             rate = QLocale(self.language).toString(options.shiny_chance_percent, 'f', 4).rstrip('0').rstrip('.,')
             status = self.text("{rate} % : statut chromatique tiré en jeu.", rate=rate)
+        else:
+            status = self.text("Statuts chromatiques fixés par la seed.")
         return status
 
     def preview_species_name(self, row, *, include_form=True):
@@ -1463,7 +1465,7 @@ class MainWindow(QMainWindow):
             self._preview_message = "Chromatiques garantis pour une nouvelle partie."
         elif result.get("shiny_policy") == "in-game":
             self._preview_message = "Espèces fixées. Le statut chromatique sera tiré en jeu."
-        elif result.get("shiny_policy") == "seeded":
+        elif result.get("shiny_policy") == "seeded" and not self.current_options().roll_starter_shiny_in_game:
             self._preview_message = "Espèces et statuts fixés pour une nouvelle partie."
         self.render_preview()
 

@@ -10,7 +10,7 @@ from orre_randomizer.fairy_tms import (
     _machine_move, _move_getter, _move_rows, _physical_category, compatibility_bytes,
     extra_item_catalog, install_additional_tms, read_installed_content,
     plan_tms, permute_compatibility, _item_name_refresh, prepare_candidate_moves, _contest_effect,
-    _ordinary_validity, _menu_move_count,
+    _menu_move_count,
 )
 from orre_randomizer.deoxys_meteorite import _read, _offset
 from orre_randomizer.engine.analyze_game import FormatError, parse_dol
@@ -58,19 +58,6 @@ class AdditionalTMContracts(unittest.TestCase):
                 self.assertEqual(machine.cr, expected, (move, count))
                 self.assertEqual(machine.reg, before)
                 self.assertEqual((machine.lr, machine.reg[1]), (lr, sp))
-
-    def test_xd_ordinary_slot_id_predicate_whitelists_only_the_seven_added_moves(self):
-        code = _ordinary_validity(BASE, CONTINUE)
-        # Exhaust every native u16 input, including Shadow and unknown IDs.
-        for move in range(65536):
-            machine = ItemMachine(code, BASE)
-            machine.reg[0] = move
-            before, lr, sp = machine.reg.copy(), machine.lr, machine.reg[1]
-            machine.run(stop=CONTINUE)
-            self.assertEqual(machine.reg[3], int(move < 355 or move in MOVE_IDS))
-            self.assertEqual(machine.reg[0], move)
-            self.assertEqual(machine.reg[14:], before[14:])
-            self.assertEqual((machine.lr, machine.reg[1]), (lr, sp))
 
     def test_original_tm_name_can_open_its_new_description_before_any_move_lookup(self):
         refresh = 0x81520000
@@ -270,7 +257,6 @@ PATHS = {**{game: ROOT / f'build/hd-completion/hud/{game}.dol' for game in ('GC6
 class AdditionalTMRetailQualifications(unittest.TestCase):
     def test_actual_xd_battle_eligibility_still_rejects_pp_and_status_restrictions(self):
         from tests.test_fairy_move_effects import EffectMachine, add_code
-        from orre_randomizer.engine.gift_move_hooks import branch
         callers = {
             'GXXP01': (0x802030D4, 'a6fe9836bff5700517fcf56409a5521a05d99649c91019dc88c1e8db3c29c97b'),
             'GXXE01': (0x802013A0, '2c82512efdfd83b55992e9408bfa24fd92a6e32a562b47310250ea696a6d5646'),
@@ -291,9 +277,7 @@ class AdditionalTMRetailQualifications(unittest.TestCase):
                 delta -= 0x4000000 if delta & 0x2000000 else 0
                 targets[entry + offset + delta] = role
             validity_entry, size, _ = _QUALIFIED[game][1]['ordinary_validity_function']
-            validity_site = _QUALIFIED[game][1]['ordinary_validity'][0]
-            validity = bytearray(_read(original, validity_entry, size))
-            struct.pack_into('>I', validity, validity_site - validity_entry, branch(validity_site, BASE))
+            validity = _read(original, validity_entry, size)
             targets.pop(validity_entry)
             class EligibilityMachine(EffectMachine):
                 native_targets = set(targets)
@@ -312,33 +296,29 @@ class AdditionalTMRetailQualifications(unittest.TestCase):
                     elif role == 'buff':
                         result = selected_move + int(condition == 'choice')
                     self.reg[3] = result
-            for selected_move in (33, *MOVE_IDS, 355, 374, 382):
+            for selected_move in (33, *MOVE_IDS, 355):
                 for condition, pp, restriction in (('ordinary', 10, 0), ('ordinary', 0, 6),
                         ('disabled', 10, 1), ('torment', 10, 2), ('taunt', 10, 3),
                         ('imprison', 10, 4), ('choice', 10, 5)):
                     machine = EligibilityMachine(caller, entry)
-                    add_code(machine, bytes(validity), validity_entry)
-                    add_code(machine, _ordinary_validity(BASE, validity_site + 12), BASE)
+                    add_code(machine, validity, validity_entry)
                     machine.reg[3:7] = [SPECIES, 0, 0, TABLE]
                     before, lr, sp = machine.reg.copy(), machine.lr, machine.reg[1]
                     machine.run()
-                    expected = 6 if selected_move in (355, 374, 382) else (
+                    expected = 6 if selected_move == 355 else (
                         0 if condition == 'taunt' and selected_move != 381 else restriction)
                     self.assertEqual(machine.reg[3], expected, (game, selected_move, condition, pp))
                     self.assertEqual(machine.reg[14:], before[14:])
                     self.assertEqual((machine.lr, machine.reg[1]), (lr, sp))
 
     def test_actual_xd_slot_predicate_preserves_null_empty_and_shadow_guards(self):
-        from tests.test_fairy_move_effects import EffectMachine, add_code
-        from orre_randomizer.engine.gift_move_hooks import branch
+        from tests.test_fairy_move_effects import EffectMachine
         for game, path in PATHS.items():
             if not game.startswith('GXX'):
                 continue
             original = path.read_bytes()
             entry, length, _ = _QUALIFIED[game][1]['ordinary_validity_function']
-            site = _QUALIFIED[game][1]['ordinary_validity'][0]
-            payload = bytearray(_read(original, entry, length))
-            struct.pack_into('>I', payload, site - entry, branch(site, BASE))
+            payload = _read(original, entry, length)
             targets = set()
             for offset in range(0, len(payload), 4):
                 word = int.from_bytes(payload[offset:offset + 4], 'big')
@@ -354,13 +334,12 @@ class AdditionalTMRetailQualifications(unittest.TestCase):
                     self.reg[3] = selected_move
             for pokemon in (0, SPECIES):
                 for selected_move in (0, 1, 354, *range(355, 382), 382, 65535):
-                    machine = SlotMachine(bytes(payload), entry)
-                    add_code(machine, _ordinary_validity(BASE, site + 12), BASE)
+                    machine = SlotMachine(payload, entry)
                     machine.reg[3:5] = [pokemon, 2]
                     before, lr, sp = machine.reg.copy(), machine.lr, machine.reg[1]
                     machine.run()
                     self.assertEqual(machine.reg[3], int(bool(pokemon and selected_move)
-                        and (selected_move < 355 or selected_move in MOVE_IDS)), (game, selected_move))
+                        and selected_move != 355), (game, selected_move))
                     self.assertEqual(len(machine.calls), 0 if not pokemon else 1 if not selected_move else 2)
                     self.assertTrue(all(call[1:] == (pokemon, 2) for call in machine.calls))
                     self.assertEqual(machine.reg[14:], before[14:])
@@ -398,7 +377,7 @@ class AdditionalTMRetailQualifications(unittest.TestCase):
                 snapshot = read_installed_content(output, report)
                 self.assertEqual(len(snapshot['tms']), 57)
                 self.assertEqual([row['move'] for row in snapshot['tms']], tms['tm_moves'])
-                self.assertEqual(len(report['hooks']), 11 if xd else 10)
+                self.assertEqual(len(report['hooks']), 10)
                 with self.assertRaises(FormatError):
                     install_additional_tms(original, original, game, move_rows=candidate['move_rows'],
                         compatibility={}, item_message_ids=ITEM_MESSAGE_IDS,
@@ -555,6 +534,8 @@ class AdditionalTMRetailQualifications(unittest.TestCase):
                         machine = ItemMachine(code, BASE); machine.reg[3] = added
                         machine.run()
                         self.assertEqual(machine.reg[3], 0)
+                    address, length, _ = _QUALIFIED[game][1]['ordinary_validity_function']
+                    self.assertEqual(_read(output, address, length), _read(original, address, length))
                 snapshot = read_installed_content(output, report)
                 self.assertEqual(snapshot['moves'], move_rows())
                 self.assertEqual(snapshot['tm_moves'], list(MOVE_IDS))
@@ -565,7 +546,7 @@ class AdditionalTMRetailQualifications(unittest.TestCase):
                 missing = dict(report); missing['hooks'] = report['hooks'][:-1]
                 with self.assertRaises(FormatError): read_installed_content(output, missing)
                 self.assertTrue(report['save_format_unchanged'])
-                self.assertEqual(len(report['hooks']), 9 if xd else 8)
+                self.assertEqual(len(report['hooks']), 8)
                 self.assertEqual(path.read_bytes(), original)
                 if xd: self.assertEqual(rp.read_bytes(), rel)
                 with self.assertRaises(FormatError):

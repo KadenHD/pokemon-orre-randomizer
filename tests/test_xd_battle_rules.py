@@ -54,7 +54,9 @@ class XDArenaReservationTests(unittest.TestCase):
 
 
 def _options(**values):
-    return SimpleNamespace(**(vars(Options.none()) | {"randomize_preserved_properties": True} | values))
+    return SimpleNamespace(**(vars(Options.none()) | {
+        "randomize_preserved_properties": True, "randomize_tutorial_shadow": False,
+    } | values))
 
 
 def _deck_fixture():
@@ -86,15 +88,36 @@ class _MoveRandomizer:
         return [5, 6, 7, 8]
 
 
-def _patch_deck(deck, options, current=None):
+def _patch_deck(deck, options, current=None, *, protected_shadows=frozenset({2})):
     return apply_deck_rules(
         deck, deck if current is None else current, "Story", {1: 4, 2: 5}, "fixture", options,
         move_randomizer=_MoveRandomizer(), edges={1: [(0, 4, 16, 2)]},
-        protected_shadows={2},
+        protected_shadows=protected_shadows,
     )
 
 
 class XDBattleRulesTests(unittest.TestCase):
+    def test_replaced_tutorial_shadow_gets_configured_moves_only(self):
+        native, start = _deck_fixture()
+        tutorial = start + 4 * 0x20
+        replacement = bytearray(native)
+        struct.pack_into(">H", replacement, tutorial, 3)
+        options = _options(randomize_trainer_moves=True, randomize_tutorial_shadow=True,
+                           randomize_held_items=True, progressive_levels=True, mid_level_multiplier=1.5)
+        result, report = _patch_deck(native, options, replacement, protected_shadows={1, 2})
+        self.assertEqual(result[tutorial:tutorial + 0x14], replacement[tutorial:tutorial + 0x14])
+        self.assertEqual([u16(result, tutorial + field) for field in DPKM_MOVES], [5, 6, 7, 8])
+        self.assertEqual([row["shadow_id"] for row in report["trainer_move_edits"]].count(1), 1)
+        self.assertNotIn(1, {row["shadow_id"] for row in report["held_item_edits"]})
+        result, _ = _patch_deck(native, options, protected_shadows={1, 2})
+        self.assertEqual(result[tutorial:tutorial + 0x20], native[tutorial:tutorial + 0x20])
+        for overrides in ({"randomize_trainer_moves": False}, {"randomize_tutorial_shadow": False}):
+            with self.subTest(overrides=overrides):
+                settings = SimpleNamespace(**(vars(options) | overrides))
+                result, report = _patch_deck(native, settings, replacement, protected_shadows={1, 2})
+                self.assertEqual(result[tutorial:tutorial + 0x20], replacement[tutorial:tutorial + 0x20])
+                self.assertNotIn(1, {row["shadow_id"] for row in report["trainer_move_edits"]})
+
     def test_retained_encounters_keep_moves_and_items_unless_advanced_override_is_enabled(self):
         native, _ = _deck_fixture()
         options = _options(randomize_trainer_moves=True, randomize_held_items=True,

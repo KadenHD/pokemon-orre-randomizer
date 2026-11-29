@@ -18,6 +18,18 @@ _LAYOUTS = {
 }
 
 
+def qualified_native_rng(original, current, game_id):
+    offset = _LAYOUTS[game_id][0]
+    sda = 0x87EC if game_id == "GXXJ01" else 0x87F4
+    words = (0x808D0000 | sda, 0x3C600003, 0x380343FD, 0x80640000, 0x7C6301D6,
+             0x3C630027, 0x38039EC3, 0x90040000, 0x806D0000 | sda, 0x80030000,
+             0x5403843E, 0x4E800020)
+    if any(tuple(u32(data, offset + 4 * i) for i in range(len(words))) != words
+           for data in (original, current)):
+        raise FormatError("unexpected XD native shiny RNG")
+    return offset + TEXT1_TO_RAM
+
+
 def _encounter_pid(address, rng, create_pid, hero_status, threshold):
     code = _Code(address)
     code.emit(0x9421FFE0, 0x7C0802A6, 0x90010024,  # stack and return address

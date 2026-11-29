@@ -221,11 +221,11 @@ OPTION_ROWS.update({
          "リライブ後も、伝説・幻のポケモンはダークの姿を保ちます。色違いにも対応しています。")),
     "custom_shinies": (
         ("Customize shinies", "Schillernde Pokémon anpassen", "Personalizar variocolor", "Personalizza i cromatici", "色違いをカスタマイズ"),
-        ("Applies the chosen chance to newly generated trainer Pokémon, Shadows, starters and supported gifts. The seed fixes their status, shown in the preview. Off: original behavior. Previously generated Pokémon keep their status.",
-         "Wendet die gewählte Chance auf neue Trainer-, Crypto-, Starter- und unterstützte Geschenk-Pokémon an. Der Seed legt ihren Status fest; die Vorschau zeigt ihn. Aus: Originalverhalten. Bereits erzeugte Pokémon behalten ihren Status.",
-         "Aplica la probabilidad elegida a los nuevos Pokémon de entrenadores, oscuros, iniciales y regalos compatibles. La semilla fija su estado, visible en la vista previa. Desactivado: comportamiento original. Los Pokémon ya generados conservan su estado.",
-         "Applica la probabilità scelta ai nuovi Pokémon degli allenatori, Ombra, iniziali e regali supportati. Il seed ne fissa lo stato, visibile nell’anteprima. Disattivato: comportamento originale. I Pokémon già generati mantengono il loro stato.",
-         "新しく生成されるトレーナーのポケモン、ダークポケモン、最初のポケモン、対応するプレゼントに指定の確率を適用します。色違い状態はシードで固定され、プレビューで確認できます。オフでは元の動作です。生成済みのポケモンの状態は変わりません。")),
+        ("Applies the chosen chance to newly generated trainer Pokémon, Shadows, starters and supported gifts. The seed fixes their status by default. Previously generated Pokémon keep their status.",
+         "Wendet die gewählte Chance auf neue Trainer-, Crypto-, Starter- und unterstützte Geschenk-Pokémon an. Standardmäßig legt der Seed ihren Status fest. Bereits erzeugte Pokémon behalten ihren Status.",
+         "Aplica la probabilidad elegida a los nuevos Pokémon de entrenadores, oscuros, iniciales y regalos compatibles. La semilla fija su estado por defecto. Los Pokémon ya generados conservan su estado.",
+         "Applica la probabilità scelta ai nuovi Pokémon degli allenatori, Ombra, iniziali e regali supportati. Per impostazione predefinita lo stato dipende dal seed. I Pokémon già generati mantengono il loro stato.",
+         "新しく生成されるトレーナーのポケモン、ダークポケモン、最初のポケモン、対応するプレゼントに指定の確率を適用します。既定ではシードで色違いが決まります。生成済みのポケモンの状態は変わりません。")),
     "seeded_shinies": (
         ("Tie shinies to the seed", "Schillernde Pokémon an den Seed binden", "Vincular los variocolor a la semilla", "Legare i cromatici al seme", "色違いをシードに連動"),
         ("Custom shiny chances always use the seed. This field is retained to read older profiles.",
@@ -233,6 +233,13 @@ OPTION_ROWS.update({
          "La probabilidad personalizada de variocolor siempre usa la semilla. Este campo se conserva para leer perfiles antiguos.",
          "La probabilità personalizzata dei cromatici usa sempre il seed. Questo campo viene mantenuto per leggere i vecchi profili.",
          "色違いのカスタム確率は常にシードを使用します。この項目は古いプロファイルの読み込み用に保持されます。")),
+    "roll_starter_shiny_in_game": (
+        ("Roll starter shininess in-game", "Schillernde Starter im Spiel auslosen", "Sortear los iniciales variocolor en el juego", "Sorteggia i cromatici iniziali nel gioco", "最初のポケモンの色違いをゲーム内で抽選"),
+        ("Uses the chosen chance for each starter when you begin a new game. The preview shows that shininess is still to be rolled.",
+         "Verwendet beim Start eines neuen Spiels die gewählte Chance für jeden Starter. Die Vorschau zeigt an, dass der Status noch ausgelost wird.",
+         "Aplica la probabilidad elegida a cada inicial al empezar una partida nueva. La vista previa indica que su estado aún está por sortear.",
+         "Applica la probabilità scelta a ogni Pokémon iniziale quando inizi una nuova partita. L’anteprima indica che lo stato è ancora da sorteggiare.",
+         "新しくゲームを始めると、最初のポケモンごとに指定した確率で抽選します。プレビューには色違いが未確定であることを表示します。")),
     "shiny_chance_percent": (
         ("Shiny chance (%)", "Schillernde Pokémon (%)", "Probabilidad variocolor (%)", "Probabilità cromatici (%)", "色違いの確率（%）"),
         ("Chance applied to each Pokémon using the seed. 0%: none; 100%: all. Shadows keep their status after capture and purification. Previously generated Pokémon are not rerolled.",

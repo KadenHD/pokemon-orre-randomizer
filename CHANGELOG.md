@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.1.9 - 2026-11-29
+
+- Fix missing Shadow moves in XD when Fairy type is enabled.
+- Apply the selected trainer move policy to the replacement for XD's tutorial
+  Teddiursa while keeping the guaranteed capture.
+- Restore XD's PC menu labels and full Box names in new launcher game folders.
+- Add an option to roll starter shininess at the selected rate when a new game
+  begins. The preview still shows the species, types and moves in both games.
+
 ## 2.1.8 - 2026-11-28
 
 - Give all 21 Legendary and Mythical Pokémon Shadow and shiny Shadow appearances

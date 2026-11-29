@@ -11,7 +11,8 @@ from orre_randomizer.engine.shop_stones import pack_shop_lists, read_shops
 from orre_randomizer.xd_item_rules import (
     CASH_SHOPS, ITEM_COUNT, ITEM_SIZE, TREASURE_SIZE, apply_field_items, apply_shop_items,
 )
-from orre_randomizer.xd_shiny_rules import GIFT_KEYS, _gift_policy_stub, encounter_shiny
+from orre_randomizer.xd_shiny_rules import GIFT_KEYS, _gift_policy_stub, _starter_coin, encounter_shiny
+from tests.test_hd_text_runtime import TextPPC
 
 
 class XDItemRulesTests(unittest.TestCase):
@@ -82,6 +83,38 @@ class XDItemRulesTests(unittest.TestCase):
 
 
 class XDShinyRulesTests(unittest.TestCase):
+    def test_starter_coin_uses_two_native_draws_and_preserves_the_constructor(self):
+        address, continuation, rng = 0x80540000, 0x801CFC28, 0x8025DD44
+        for draws, policy in (((0x7FFF, 0xFFFF), 1), ((0x8000, 0), 0)):
+            with self.subTest(draws=draws):
+                machine = TextPPC()
+                previous = machine.reg[:]
+                cr, lr = machine.cr, machine.lr
+                pending = iter(draws)
+
+                def native_random(state):
+                    state.calls.append(state.pc)
+                    state.reg[0], state.reg[3], state.reg[4] = 12, next(pending), 0x80402000
+                    state.pc = state.lr
+
+                machine.external[rng] = native_random
+                machine.load_code(address, _starter_coin(address, continuation, rng, 0x80000000))
+                machine.pc = address
+                machine.run(continuation)
+                previous[6] = policy << 16
+                self.assertEqual(machine.reg, previous)
+                self.assertEqual((machine.cr, machine.lr), (cr, lr))
+                self.assertEqual(machine.calls, [rng, rng])
+
+    def test_midrate_starter_shininess_is_unknown_while_reward_shininess_is_seeded(self):
+        options = SimpleNamespace(custom_shinies=True, shiny_chance_percent=50,
+                                  roll_starter_shiny_in_game=True)
+        self.assertIsNone(encounter_shiny("shiny-test", options, "starter"))
+        self.assertIs(encounter_shiny("shiny-test", options, GIFT_KEYS[0]), True)
+        for rate in (0, 100):
+            options.shiny_chance_percent = rate
+            self.assertIs(encounter_shiny("shiny-test", options, "starter"), rate == 100)
+
     def test_reward_policy_preserves_owner_and_writes_to_catch_floor(self):
         address, getter = 0x80530000, 0x80154A44
         mask = (1 << 8) | (1 << 12) | (1 << 14)

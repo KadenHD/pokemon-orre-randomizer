@@ -243,7 +243,7 @@ def preview_starters(source: Path, seed: str, options: Options,
             portraits = {}
             selected_form = summary.get("unown_form", 0)
             for shiny in (False, True):
-                species = tuple(dict.fromkeys(index for row, chain in requests if row["shiny"] == shiny
+                species = tuple(dict.fromkeys(index for row, chain in requests if bool(row["shiny"]) == shiny
                                               for index in chain))
                 for start in range(0, len(species), 64):
                     service.checkpoint(cancel)
@@ -257,7 +257,7 @@ def preview_starters(source: Path, seed: str, options: Options,
                         continue
                     portraits.update({(index, shiny): image for index, image in images.items()})
             for row, chain in requests:
-                shiny = row["shiny"]
+                shiny = bool(row["shiny"])
                 row["portrait_png"] = portraits.get((row["species"], shiny), b"")
                 if row["species"] == 249 and row.get("shadow_id"):
                     from .resources import shadow_lugia_portrait

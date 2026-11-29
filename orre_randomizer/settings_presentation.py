@@ -110,6 +110,7 @@ def effective_setting_names(options):
     add(('tm_compatibility_mode',), options.randomize_tm_moves or options.tm_compatibility_mode!='original')
     add(('tm_ensure_offensive',), options.tm_compatibility_mode!='original')
     add(('shiny_chance_percent',), options.custom_shinies)
+    add(('roll_starter_shiny_in_game',), options.custom_shinies and options.roll_starter_shiny_in_game)
     add(('progressive_levels','early_level_multiplier','mid_level_multiplier','late_level_multiplier'), options.progressive_levels)
     add(('trainer_level_multiplier',), not options.progressive_levels and options.trainer_level_multiplier!=1)
     for name, neutral in (('experience_multiplier',1),('purification_multiplier',1),('capture_rate_multiplier',1),('minimum_catch_rate',0)):

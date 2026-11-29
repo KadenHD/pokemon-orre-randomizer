@@ -382,6 +382,19 @@ class StarterPreviewTests(unittest.TestCase):
             self.assertEqual(result["shiny_policy"], policy)
             self.assertEqual([row["shiny"] for row in result["starters"]], [chance == 100] * 2)
 
+    def test_in_game_starters_keep_species_and_normal_preview_portrait(self):
+        with ExitStack() as stack:
+            self.pipeline(stack)
+            stack.enter_context(patch("orre_randomizer.preview.extract_portraits",
+                side_effect=lambda _, species, **kwargs: {index: b"regular" for index in species}))
+            self.summary["shinies"] = {"seeded_decisions": {"specials": {
+                "umbreon": None, "espeon": None}, "shadows": {}}}
+            options = replace(Options(), custom_shinies=True, shiny_chance_percent=50,
+                              roll_starter_shiny_in_game=True)
+            result = preview_starters(self.source, "fixed", options)
+        self.assertEqual([row["shiny"] for row in result["starters"]], [None, None])
+        self.assertEqual([row["portrait_png"] for row in result["starters"]], [b"regular", b"regular"])
+
     def test_portrait_requests_are_deduplicated_and_bounded_to_64_species(self):
         sample = self.summary["special_gameplay"]["specials"][0]
         self.summary["final_shadow_picks"] = [dict(sample, species_index=index, shadow_id=index)

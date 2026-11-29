@@ -21,7 +21,8 @@ from .engine.shiny_rules import _Code
 from .castform_portraits import _reservation
 from .deoxys_meteorite import _read, _offset, _load, _COLO_ITEM_MAPS
 
-VERSION = "additional-fairy-tms-v1"
+VERSION = "additional-fairy-tms-v2"
+LEGACY_VERSION = "additional-fairy-tms-v1"
 CANONICAL_MOVES = (574, 577, 583, 584, 585, 605, 608)
 MOVE_IDS = tuple(range(375, 382))
 ITEM_IDS = tuple(range(278, 285))
@@ -234,10 +235,9 @@ _QUALIFIED = {
     }),
 }
 
-# The ordinary-slot predicate is shared by PP healing, move count/forgetting,
-# battle eligibility and its AI callers. XD excludes every ID >=355 here;
-# Shadow moves use their separate native path. Colosseum instead excludes only
-# Shadow Rush355, so its original predicate already accepts the added IDs.
+# The native slot predicate already accepts the added move IDs. XD's final
+# subtract/carry sequence tests for inequality with 355, so it also accepts
+# the real Shadow move IDs beginning at 356. Keep the whole function intact.
 for _game, (_address, _length, _sha) in {
         "GC6P01": (0x80127E48, 0x84, "a04eaca43b5f9bb3b33710b724d1e97a5a7877889392c987fbf6da277b0e0766"),
         "GC6E01": (0x80123CD4, 0x84, "a04eaca43b5f9bb3b33710b724d1e97a5a7877889392c987fbf6da277b0e0766"),
@@ -248,6 +248,7 @@ for _game, (_address, _length, _sha) in {
         }.items():
     _QUALIFIED[_game][1]["ordinary_validity_function"] = (_address, _length, _sha)
     if _game.startswith("GXX"):
+        # Retain the old hook's identity for reading v1 snapshot metadata.
         _QUALIFIED[_game][1]["ordinary_validity"] = (
             _address + 0x48, 12,
             "74988c5a1a1d3110eec7310191d2e4acca76c3737c7c8fbc628f7217a67e8f1f")
@@ -523,27 +524,6 @@ def _contest_effect(address, continuation, displaced, table):
     return c.finish()
 
 
-def _ordinary_validity(address, continuation):
-    """Extend only XD's final scalar ID test; all slot/PP/status checks remain.
-
-    Native r0 already holds the u16 move ID. Its original three-instruction
-    sequence returns ``move <355``. The earlier null/empty-slot guards still
-    execute, and every native result outside375..381 is unchanged.
-    """
-    c = _Code(address)
-    c.emit(0x28000163)
-    c.conditional(0x41800000, "yes")
-    c.emit(0x28000177)
-    c.conditional(0x41800000, "no")
-    c.emit(0x2800017E)
-    c.conditional(0x40800000, "no")
-    c.label("yes")
-    c.emit(0x38600001, branch(address + len(c.words) * 4 + 4, continuation))
-    c.label("no")
-    c.emit(0x38600000, branch(address + len(c.words) * 4 + 4, continuation))
-    return c.finish()
-
-
 def _menu_move_count(address, continuation, displaced):
     """Allow only owned IDs at the human battle-menu scalar count guard.
 
@@ -716,10 +696,6 @@ def install_additional_tms(original_dol: bytes, current_dol: bytes, game_id: str
                                             message_refresh_address, field=field))
             hooks.append({"role": role, "address": site, "target": target})
     if xd:
-        site = q[1]["ordinary_validity"][0]
-        target = ram + len(code)
-        code.extend(_ordinary_validity(target, site + 12))
-        hooks.append({"role": "ordinary_validity", "address": site, "target": target})
         site = q[1]["category"][0]
         target = ram + len(code)
         code.extend(_physical_category(target, site + 4, move_register=3,
@@ -780,7 +756,7 @@ def install_additional_tms(original_dol: bytes, current_dol: bytes, game_id: str
         "maximum_new_plus_native_tm_kinds": 57, "save_format_unchanged": True,
         "important_item_slots_used": 0, "new_tm_gba_export_disabled": True,
         "localized_message_banks_required": True, "supplied_move_effects_and_animations_must_be_qualified": True,
-        "ordinary_move_eligibility_extended": list(MOVE_IDS) if xd else [],
+        "native_move_slot_predicate_preserved": True,
         "human_battle_menu_allowed_added_ids": list(MOVE_IDS),
         "native_global_move_count_unchanged": True,
         "native_pp_and_move_status_restrictions_preserved": True,
@@ -821,7 +797,7 @@ def _callback_relocation_any(data, target):
 def read_installed_content(dol: bytes, report: Mapping) -> dict:
     """Read exactly the added data from an installed, owned runtime snapshot."""
     if (type(dol) is not bytes or not isinstance(report, Mapping)
-            or report.get("version") != VERSION or report.get("game_id") not in _QUALIFIED
+            or report.get("version") not in (VERSION, LEGACY_VERSION) or report.get("game_id") not in _QUALIFIED
             or not isinstance(report.get("hooks"), list)
             or not isinstance(report.get("table_hashes"), Mapping)):
         raise FormatError("Missing qualified additional TM runtime snapshot")
@@ -838,8 +814,10 @@ def read_installed_content(dol: bytes, report: Mapping) -> dict:
             raise FormatError("Additional TM snapshot message refresh is outside its owned section")
         expected_roles.update(("item_name", "item_description"))
     expected_roles.update({"damage_category_0", "damage_category_1"})
-    expected_roles.update({"category", "ordinary_validity"} if report["game_id"].startswith("GXX") else
-                          {"contest_effect"})
+    xd = report["game_id"].startswith("GXX")
+    expected_roles.add("category" if xd else "contest_effect")
+    if xd and report["version"] == LEGACY_VERSION:
+        expected_roles.add("ordinary_validity")
     if (len(report["hooks"]) != len(expected_roles)
             or any(not isinstance(row, Mapping) or not isinstance(row.get("role"), str)
                    for row in report["hooks"])

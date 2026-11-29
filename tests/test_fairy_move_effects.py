@@ -35,6 +35,10 @@ class EffectMachine(ItemMachine):
             elif w == 0x7C0903A6: self.ctr = self.reg[0]
             elif w == 0x4E800020: self.pc = self.lr
             elif op in (14, 15): self.reg[rs] = ((self.reg[ra] if ra else 0) + (signed << (16 if op == 15 else 0))) & MASK
+            elif op in (8, 12):
+                left = (~self.reg[ra] & MASK) if op == 8 else self.reg[ra]
+                value = left + (signed & MASK) + (op == 8)
+                self.reg[rs], carry = value & MASK, int(value > MASK)
             elif op == 7: self.reg[rs] = self.reg[ra] * signed & MASK
             elif op in (24, 25): self.reg[ra] = self.reg[rs] | (imm << (16 if op == 25 else 0))
             elif op in (32, 34, 40): self.reg[rs] = self.read((self.reg[ra] + signed) & MASK, {32:4,34:1,40:2}[op])
@@ -60,6 +64,10 @@ class EffectMachine(ItemMachine):
                 self.cr=(left < right,left == right)
             elif op == 31 and xo == 40: self.reg[rs] = (self.reg[rb] - self.reg[ra]) & MASK; result_register=rs
             elif op == 31 and xo == 104: self.reg[rs] = -self.reg[ra] & MASK; result_register=rs
+            elif op == 31 and xo == 136:
+                value = self.reg[rb] + (~self.reg[ra] & MASK) + carry
+                self.reg[rs], carry = value & MASK, int(value > MASK)
+                result_register = rs
             elif op == 31 and xo == 202:
                 value = self.reg[ra] + carry; self.reg[rs] = value & MASK; carry=int(value > MASK); result_register=rs
             elif op == 31 and xo == 266: self.reg[rs] = (self.reg[ra] + self.reg[rb]) & MASK; result_register=rs

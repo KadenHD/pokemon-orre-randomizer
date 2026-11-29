@@ -57,6 +57,18 @@ def seeded_status(seed: str, key: str, percent) -> bool:
     return seeded_coin(seed, key) < chance_threshold(percent)
 
 
+def rolls_starter_shiny(options, key):
+    return (key in ("starter", "umbreon", "espeon") and options.custom_shinies
+            and getattr(options, "roll_starter_shiny_in_game", False)
+            and options.shiny_chance_percent not in (0, 100))
+
+
+def special_shiny_status(seed, options, key):
+    if rolls_starter_shiny(options, key):
+        return None
+    return seeded_status(seed, "special:" + key, options.shiny_chance_percent)
+
+
 def chance_threshold(percent) -> int:
     if type(percent) not in (int, float) or not 0 <= percent <= 100:
         raise ValueError("shiny chance must be a finite percentage from 0 to 100")
@@ -457,7 +469,7 @@ def apply_shiny_rules(original: bytes, current: bytes, options, *, seed: str | N
         code.extend(bytes((-len(code)) % 32))
         spinda_tables = trainer_seeds, shadow_seeds
     if seeded:
-        specials = {key: seeded_coin(seed, "special:" + key) < threshold
+        specials = {key: special_shiny_status(seed, options, key)
                     for key in PID_CALLS if key != "trainers"}
         trainer_data = bytearray(seeded_coin(seed, f"trainer:{index}") < threshold for index in range(trainer_slot_count))
         for battle, retry in trainer_aliases:
@@ -472,7 +484,8 @@ def apply_shiny_rules(original: bytes, current: bytes, options, *, seed: str | N
         code.extend(bytes((-len(code)) % 32))
         for key, shiny in specials.items():
             gift_addresses[key] = SECTION_RAM + len(code)
-            code.extend(_pid_wrapper(gift_addresses[key], COIN_RANGE if shiny else 0, region=region,
+            coin = threshold if shiny is None else COIN_RANGE if shiny else 0
+            code.extend(_pid_wrapper(gift_addresses[key], coin, region=region,
                                      spinda_pid=spinda_pid, spinda_seed=pid_seeds.get(f"special:{key}")))
         index_address = SECTION_RAM + len(code)
         code.extend(_index_trampoline(index_address, region=region))

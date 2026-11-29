@@ -98,6 +98,14 @@ class TextPPC(PPC):
 class GlyphBridgePPC(unittest.TestCase):
     STATE, TABLE, PAGE, WORK, SOURCE = (0x81000000, 0x81001000, 0x81100000, 0x80500000, 0x80501000)
 
+    def bind_texture(self, machine, game, texture):
+        if game.startswith("GXX"):
+            gfx, layer = 0x80530000, 0x80540000
+            sda = -0x41D8 if game == "GXXJ01" else -0x4188
+            machine.write(machine.reg[13] + sda, gfx)
+            machine.write(gfx + 0xC40, layer)
+            machine.write(layer + 0x1740, texture)
+
     def setup_lookup(self, *, altered=False, unknown=False, rows=3, width=11, padded=False):
         m = TextPPC()
         glyph = Glyph(2, 0xC9, width, rows, -2,
@@ -147,6 +155,7 @@ class GlyphBridgePPC(unittest.TestCase):
                 cursor, textures, index = (0x14, 8, 0x19) if game.startswith("GXX") else (0x18, 12, 0x1D)
                 m.write(manager + cursor, 0x002A0046); m.write(manager + index, 1, 1)
                 m.write(manager + textures + 4, dynamic)
+                self.bind_texture(m, game, dynamic)
                 original_x = int.from_bytes(struct.pack(">f", 100.5), "big")
                 m.write(self.WORK + 0x0C, original_x)
                 scale_x = 0x64 if game.startswith("GXX") else 0x60
@@ -219,6 +228,7 @@ class GlyphBridgePPC(unittest.TestCase):
                     m.write(manager + cursor, 0x002A0046)
                     m.write(manager + index, 1, 1)
                     m.write(manager + textures + 4, dynamic)
+                    self.bind_texture(m, game, dynamic)
                     selected = []
                     def select(machine):
                         selected.append((machine.reg[3], machine.reg[4]))
@@ -257,6 +267,7 @@ class GlyphBridgePPC(unittest.TestCase):
             m.write(manager + cursor, 0x002A0046)
             m.write(manager + tex_index, 1, 1)
             m.write(manager + textures + 4, dynamic)
+            self.bind_texture(m, game, dynamic)
             m.load_data(dynamic + 0x10, bytes(range(20)))
             selections = []
             def hostile_call(machine):
@@ -297,6 +308,36 @@ class GlyphBridgePPC(unittest.TestCase):
             self.assertEqual(selections, [self.PAGE, dynamic])
             self.assertEqual(m.read(self.STATE + 16), 0)
             self.assertEqual(m.read(self.STATE + 20), 41)
+
+    def test_xd_pc_foreign_binding_uses_the_native_draw_for_any_glyph(self):
+        for game in ("GXXP01", "GXXE01", "GXXJ01"):
+            for glyph in (self.TABLE, 0):
+                with self.subTest(game=game, glyph=glyph):
+                    spec = bridge._REGIONS[game]
+                    m, _ = self.setup_lookup(padded=True)
+                    manager = 0x80510000
+                    m.reg[13], m.reg[31] = 0x80520000, self.WORK
+                    m.write(m.reg[13] + spec[5] - 65536, manager)
+                    m.write(manager + 0x14, 0x002A0046)
+                    m.write(manager + 0x19, 1, 1)
+                    m.write(manager + 0x0C, 0x80511000)
+                    self.bind_texture(m, game, 0x80512000)
+                    m.write(self.STATE + 8, glyph)
+                    for after, target in ((False, spec[3]), (True, spec[4])):
+                        addr = 0x81200000 + int(after) * 0x2000
+                        displaced = (0x808D0000 | spec[5]) if after else 0x7CE30734
+                        m.load_code(addr, bridge._drawing(addr, target, displaced, self.STATE, spec, after=after))
+                        before = m.reg[:]
+                        m.pc = addr
+                        m.run(target + 4)
+                        if after:
+                            before[4] = manager
+                        else:
+                            before[3] = (-2) & MASK
+                        self.assertEqual(m.reg, before)
+                        self.assertEqual(m.read(manager + 0x14), 0x002A0046)
+                        self.assertEqual(m.read(self.STATE + 16), 0)
+                        self.assertEqual(m.read(self.STATE + 20), 0)
 
 
 class InstallGlyphBridge(unittest.TestCase):

@@ -8,7 +8,7 @@ from .engine.analyze_game import FormatError, parse_fsys, parse_rel, u32
 from .engine.inspect_tables import rel_symbols, u16
 from .engine.rebuild_iso import decoded_member
 from .engine.survey_assets import fst_inventory
-from .engine.shiny_rules import seeded_status
+from .engine.shiny_rules import seeded_status, special_shiny_status
 from .engine.unown_form import unown_form
 from .preserved_pokemon import preserve_properties
 from .fairy_content import scoped_content
@@ -167,7 +167,7 @@ def colosseum_known(iso, boot, seed, options, cancel):
     summary["detail_catalog"] = build_detail_catalog(original, final_rel, native_dol, final_dol, summary=summary)
     decisions = dict(specials={}, shadows={}, trainer_slots={})
     for row in specials:
-        decisions["specials"][row["key"]] = seeded_status(seed, "special:" + row["key"], options.shiny_chance_percent)
+        decisions["specials"][row["key"]] = special_shiny_status(seed, options, row["key"])
     for row in shadows + event_team:
         key = f"shadow:{row['shadow_id']}" if row.get("shadow_id") else f"trainer:{row['slot']}"
         decisions["shadows" if row.get("shadow_id") else "trainer_slots"][str(row.get("shadow_id") or row["slot"])] = seeded_status(seed, key, options.shiny_chance_percent)

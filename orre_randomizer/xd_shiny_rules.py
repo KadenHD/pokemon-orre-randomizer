@@ -6,9 +6,10 @@ import struct
 
 from .engine.analyze_game import FormatError, check_range, u32
 from .engine.gift_move_hooks import branch
-from .engine.shiny_rules import _Code, seeded_status
+from .engine.shiny_rules import _Code, chance_threshold, rolls_starter_shiny, seeded_status
 from .xd_battle_rules import TEXT1_TO_RAM, append_xd_dol_text
 from .xd_gifts import GIFT_BASELINES
+from .xd_poke_spot_shinies import qualified_native_rng
 
 VERSION = "xd-seeded-shiny-status-v1"
 GIFT_KEYS = tuple(row[0] for row in GIFT_BASELINES)
@@ -33,7 +34,7 @@ _LAYOUTS = {
 
 
 def encounter_shiny(seed: str, options, key: str) -> bool | None:
-    if not options.custom_shinies or key not in ("starter", *GIFT_KEYS):
+    if not options.custom_shinies or key not in ("starter", *GIFT_KEYS) or rolls_starter_shiny(options, key):
         return None
     return seeded_status(seed, f"{VERSION}:{key}", options.shiny_chance_percent)
 
@@ -46,6 +47,25 @@ def _gift_policy_stub(address: int, owner_getter: int, mask: int) -> bytes:
               0xB0010028)  # sth r0,0x28(sp): high half of the catch-floor word
     code.label("native_owner")
     code.emit(branch(address + 4 * len(code.words), owner_getter))
+    return code.finish()
+
+
+def _starter_coin(address, continuation, rng, threshold):
+    code = _Code(address)
+    code.emit(0x9421FFE0, 0x90010008, 0x9061000C, 0x90810010,
+              0x7C0802A6, 0x90010024, 0x7C000026, 0x90010014)
+    code.call(rng)
+    code.emit(0x5463801E, 0x90610018)
+    code.call(rng)
+    code.emit(0x5463043E, 0x80810018, 0x7C632378,
+              0x3C800000 | (threshold >> 16), 0x60840000 | (threshold & 0xFFFF),
+              0x7C032040, 0x38C00000)
+    code.conditional(0x40800000, "ready")
+    code.emit(0x3CC00001)  # lis r6,1: shiny mode in the high half of the starter argument
+    code.label("ready")
+    code.emit(0x80010014, 0x7C0FF120, 0x80010024, 0x7C0803A6,
+              0x80010008, 0x8061000C, 0x80810010, 0x38210020)
+    code.emit(branch(address + 4 * len(code.words), continuation))
     return code.finish()
 
 
@@ -96,8 +116,9 @@ def apply_shiny_rules(original: bytes, current: bytes, game_id: str, seed: str, 
     mask = sum(int(statuses[key]) << (8 + slot) for slot, key in enumerate(GIFT_KEYS))
     patches = {
         layout.hero_policy: 0xA8DD001C,  # lha r6,0x1c(r29)
-        starter: 0x3CC00000 | int(statuses["starter"]),  # lis r6,mode
     }
+    if statuses["starter"] is not None:
+        patches[starter] = 0x3CC00000 | int(statuses["starter"])
     if tutorial:
         patches[tutorial] = 0x3CC0FFFF  # lis r6,-1 keeps the native policy and the zero catch floor.
     output = bytearray(current)
@@ -109,6 +130,14 @@ def apply_shiny_rules(original: bytes, current: bytes, game_id: str, seed: str, 
         (owner_call, branch(owner_call, owner_getter, link=True),
          lambda address, _continuation: _gift_policy_stub(address, owner_getter, mask)),
     ), link=True)
+    if statuses["starter"] is None:
+        rng = qualified_native_rng(original, current, game_id)
+        threshold = chance_threshold(options.shiny_chance_percent)
+        patched, starter_hooks = append_xd_dol_text(original, patched, game_id, (
+            (starter + TEXT1_TO_RAM, 0x38C00000, lambda address, continuation:
+             _starter_coin(address, continuation, rng, threshold)),
+        ))
+        report["hooks"].extend(starter_hooks)
     report["chance_percent"] = options.shiny_chance_percent
     report["statuses"] = statuses
     return patched, report

@@ -254,7 +254,15 @@ def apply_deck_rules(original, current, name, shadow_slots, seed, options, *, mo
         ))
     held_pool = NATIVE_HELD_ITEMS & set(USEFUL_ITEMS) if options.useful_held_items_only else NATIVE_HELD_ITEMS
     from .preserved_pokemon import preserve_properties
-    for index, sid in sorted(active.items()):
+    move_slots = dict(active)
+    # The tutorial protects its level and held item, but a replacement can
+    # use the selected move policy once its ordinary moves begin unlocking.
+    tutorial = shadow_slots.get(1)
+    if tutorial is not None and options.randomize_trainer_moves and options.randomize_tutorial_shadow:
+        at = start + tutorial * DPKM_STRIDE
+        if u16(current, at) != u16(original, at):
+            move_slots[tutorial] = 1
+    for index, sid in sorted(move_slots.items()):
         pos = start + index * DPKM_STRIDE
         before_moves = [u16(original, pos + offset) for offset in DPKM_MOVES]
         after_moves = before_moves
@@ -280,7 +288,7 @@ def apply_deck_rules(original, current, name, shadow_slots, seed, options, *, mo
                 report["trainer_move_edits"].append({"index": index, "shadow_id": sid,
                     "before": before_moves, "after": after_moves})
         before_item = u16(original, pos + 4)
-        if options.randomize_held_items and not kept and before_item in NATIVE_HELD_ITEMS:
+        if index in active and options.randomize_held_items and not kept and before_item in NATIVE_HELD_ITEMS:
             pool = held_pool - {before_item}
             if not any(move in move_randomizer.catalog and move_randomizer.catalog[move]["type"] <= 8
                        and damaging(move_randomizer.catalog[move]) for move in after_moves):

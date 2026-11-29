@@ -53,6 +53,7 @@ DEPENDENCIES = {
     "starter_stage": ("randomize_starter",),
     "starter_three_stage_families": ("randomize_starter",),
     "shiny_chance_percent": ("custom_shinies",),
+    "roll_starter_shiny_in_game": ("custom_shinies",),
     "custom_shadow_shinies": ("custom_shinies",),
     "trainer_theme_mode": ("randomize_trainers",),
     "trainer_evolution_level": ("trainer_force_evolved",),

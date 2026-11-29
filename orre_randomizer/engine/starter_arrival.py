@@ -71,9 +71,11 @@ def patch_starter_arrival(original_dol, dol, rel, read_archive, shiny_decisions,
         shiny = shiny_decisions.get(target["key"], guaranteed_shiny)
         if species != target["old"] or shiny:
             spinda_seed = (spinda_seeds or {}).get(f"special:{target['key']}")
-            if shiny_decisions.get(target["key"], spinda_default) is None:
-                spinda_seed = None
-            chosen[slot] = species, shiny, spinda_seed, (deoxys_forms or {}).get('special:' + target['key'], 0)
+            if spinda_seed is not None and shiny_decisions.get(target["key"], spinda_default) is None:
+                # Read the actual party PID if present. Zero opts out of the
+                # deterministic resolver when the room loads before the party.
+                spinda_seed = 0
+            chosen[slot] = species, bool(shiny), spinda_seed, (deoxys_forms or {}).get('special:' + target['key'], 0)
     if not chosen:
         return None
 

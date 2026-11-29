@@ -53,7 +53,7 @@ from .xd_starter_progression import (
     patch_starter_progression, validate_starter_progression,
 )
 
-VERSION = "xd-fairy-type-v22"
+VERSION = "xd-starter-shiny-roll-v23"
 DRAW_VERSION = "xd-story-sha256-v1"
 REGIONS = {
     "GXXP01": Region("GXXP01", "Europe",
@@ -122,6 +122,7 @@ class XDOptions:
     excluded_types: tuple[int, ...] = _shared("excluded_types")
     custom_shinies: bool = _shared("custom_shinies", description=
         "La seed fixe le statut chromatique du starter, des cadeaux et, si activé, des obscurs. Les Poké Places ont leur propre réglage.")
+    roll_starter_shiny_in_game: bool = _shared("roll_starter_shiny_in_game")
     custom_shadow_shinies: bool = rule("Appliquer le taux aux Pokémon obscurs", "Chromatiques",
         "Lève le verrouillage de XD. La seed fixe le statut de chaque obscur, conservé après capture et purification. Les Pokémon déjà générés restent inchangés.", False)
     keep_shadow_lugia_after_purification: bool = _shared("keep_shadow_lugia_after_purification")

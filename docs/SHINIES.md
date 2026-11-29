@@ -76,12 +76,16 @@ A small red superscript star follows a shiny's name.
 Seeded encounter previews and creation use the same decisions and do not roll
 independently. Wild Poké Spot rows cannot predict an intermediate-rate shiny roll.
 
-Custom shiny chances for supported starters, gifts and trainer/Shadow encounters
-use the seed in both games, including intermediate rates. Wild Poké Spots roll
-separately for each new encounter. Colosseum no longer offers an unlinked mode.
-Older profiles with that mode enabled are verified first, then linked to the
-seed without changing their chance. The preview, battles and supported field
-scenes share those decisions.
+Both games use the seed for custom shiny chances by default. Under **Advanced >
+Shinies**, enable **Roll starter shininess in-game** to roll for each starter at
+the chosen rate when starting a new game. The preview still shows species, types
+and moves. At rates between 0% and 100%, it leaves the shiny result unknown. The
+starter keeps the result in the save. Gifts, Trainer Pokémon and Shadow Pokémon
+still use the seed, and wild Poké Spots still roll for each new encounter.
+
+Colosseum's motorcycle scene uses the standard starter colors when the roll
+happens in-game. Battles and the party show the rolled colors. Older profiles
+with the original unlinked mode migrate to seeded results at the saved rate.
 Disabling customization still preserves the game's original behavior.
 
 The randomized Plusle gift and Miror B.'s randomized cave dancers also display

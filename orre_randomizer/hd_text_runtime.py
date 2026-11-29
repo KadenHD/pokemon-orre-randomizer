@@ -41,6 +41,9 @@ _REGIONS = {
  "GXXP01": ("2aac980e639d813172986c2987baae9285a3bf607ef8e64e76cba9a140ea4406", 0x8010BA84, 0x9A0, 0x8010BE48, 0x8010C3D4, 0x8528, 0x8010422C, 0x802B96DC, 0x8010C424),
  "GXXJ01": ("8be82e82509a2a1662b2ab04ad2f7166f9bcd2ac0e7056acc34b83daaefd4ca1", 0x80105E34, 0x9A0, 0x801061F8, 0x80106784, 0x8524, 0x800FEF50, 0x802B21A4, 0x801067D4),
 }
+# GSgfxSelectTexture entry -> SDA offset of GSgfx. The three qualified XD
+# implementations read the active layer at +0xC40 and map 0 at +0x1740.
+_XD_GFX_SDA = {0x802B777C: 0xBE78, 0x802B96DC: 0xBE78, 0x802B21A4: 0xBE28}
 _EXACT_DOL_VARIANTS = {
     # XD's FST-declared retail image includes a verified224-byte trailing pad.
     "GXXP01": {"a90eae103e6e8471e41c92df1f894f98c2f98d1f9f3a0aca84964492135f5cfd"},
@@ -216,7 +219,15 @@ def _drawing(address, native, instruction, state, spec, *, after):
         c.emit(_d(32, 0, 30, cursor), _d(36, 0, 31, 12),
                _d(34, 3, 30, tex_index), _rl(3, 3, 2, 0, 29),
                _x(266, 3, 30, 3), _d(32, 29, 3, textures), _d(36, 29, 31, 32),
-               _d(32, 28, 31, 8), _d(11, 0, 28, 0))
+               _d(32, 28, 31, 8))
+        if gfx_sda := _XD_GFX_SDA.get(select):
+            # Some XD UI passes, including the PC and box titles, have another
+            # texture selected when a glyph begins. Borrowing the binding here
+            # would restore the font atlas over that pass's original texture.
+            c.emit(_d(32, 11, 13, gfx_sda), _d(32, 11, 11, 0xC40),
+                   _d(32, 0, 11, 0x1740), _x(32, 0, 0, 29))
+            c.conditional(0x40820000, "native_binding")
+        c.emit(_d(11, 0, 28, 0))
         c.conditional(0x41820000, "fallback")
         c.emit(_d(32, 27, 28, 8), _d(32, 0, 27, 0x28), _d(10, 0, 0, 128))
         c.conditional(0x40820000, "initialized")
@@ -271,6 +282,10 @@ def _drawing(address, native, instruction, state, spec, *, after):
         c.label("fallback_counted")
         c.emit(_x(444, 4, 29, 29), _d(14, 3, 0, 0))
         c.call(select)
+        if gfx_sda:
+            c.jump("done")
+            c.label("native_binding")
+            c.emit(_d(14, 0, 0, 0), _d(36, 0, 31, 16))
     c.label("done")
     _restore(c, True)
     return _return(c, native, instruction)
