@@ -9,7 +9,7 @@ from orre_randomizer.service import transform_dol, transform_rel, validate_optio
 
 class OptionValidationTests(unittest.TestCase):
     def test_typed_options_and_empty_preset(self):
-        self.assertEqual(len(fields(Options)), 92)
+        self.assertEqual(len(fields(Options)), 93)
         self.assertTrue(all(type(getattr(Options(), f.name)) is bool for f in fields(Options) if f.metadata["kind"] == "bool"))
         self.assertFalse(Options.none().has_changes)
         self.assertTrue(Options.recommended().has_changes)
@@ -23,6 +23,7 @@ class OptionValidationTests(unittest.TestCase):
         self.assertFalse(Options().keep_shadow_lugia_after_purification)
         self.assertFalse(Options.recommended().keep_shadow_lugia_after_purification)
         self.assertFalse(Options.none().keep_shadow_lugia_after_purification)
+        self.assertFalse(Options.recommended().roll_starter_shiny_in_game)
 
     def test_event_access_alone_is_a_change_and_numeric_fields_are_strict(self):
         base = Options.none()

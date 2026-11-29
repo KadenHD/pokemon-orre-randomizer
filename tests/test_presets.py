@@ -95,6 +95,7 @@ class PresetTests(unittest.TestCase):
                 profile = load_profile(path, is_xd=game == "xd")
                 expected = dict(payload["options"])
                 expected['enable_fairy_type'] = False
+                expected['roll_starter_shiny_in_game'] = False
                 expected["randomize_legendary_shadows"] = True
                 expected["randomize_preserved_properties"] = True
                 expected["keep_shadow_lugia_after_purification"] = False
@@ -124,6 +125,7 @@ class PresetTests(unittest.TestCase):
             payload = json.loads((FIXTURES / f"rc2-{game}-species.json").read_text("utf-8"))
             expected = dict(payload["options"])
             expected['enable_fairy_type'] = False
+            expected['roll_starter_shiny_in_game'] = False
             expected["randomize_legendary_shadows"] = True
             expected["randomize_preserved_properties"] = True
             expected["keep_shadow_lugia_after_purification"] = False
@@ -153,7 +155,7 @@ class PresetTests(unittest.TestCase):
         payload = json.loads((FIXTURES / "rc2-colosseum-species.json").read_text("utf-8"))
         payload["app_version"] = "1.0.0"
         expected = dict(payload["options"], postgame_shadow_lugia=False, randomize_preserved_properties=True,
-                        enable_fairy_type=False,
+                        enable_fairy_type=False, roll_starter_shiny_in_game=False,
                         shop_keep_capture_items=False,
                         legacy_shop_scope=True,
                         keep_shadow_lugia_after_purification=False,

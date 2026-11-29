@@ -105,6 +105,15 @@ class FairyOptionTests(unittest.TestCase):
         self.assertEqual(restored.seed, 'reported-shadow-moves')
         self.assertTrue(restored.engine_migration)
 
+    def test_current_profiles_round_trip_the_optional_starter_roll(self):
+        for options, parser in ((Options.recommended(), parse_profile), (XDOptions.recommended(), parse_xd_profile)):
+            settings = replace(options, custom_shinies=True, roll_starter_shiny_in_game=True)
+            payload = configuration_data('starter-in-game', settings)
+            self.assertEqual(parser(signed(payload)).options, settings)
+            payload['options']['roll_starter_shiny_in_game'] = 1
+            with self.assertRaises(UserError):
+                parser(signed(payload))
+
     def test_historical_engine_cannot_claim_fairy_support_even_with_a_valid_digest(self):
         for game, parser in (('colosseum', parse_profile), ('xd', parse_xd_profile)):
             for invalid in (True, 0, None, 'false'):
