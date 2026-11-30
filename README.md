@@ -12,8 +12,8 @@ with the [Fairy type](#fairy-type-and-tms) and [Deoxys's Meteorite](#deoxys-form
 
 ## Shadow forms for Legendary and Mythical Pokémon
 
-Both games give all 21 Legendary and Mythical Pokémon Shadow and shiny Shadow
-appearances. The gallery covers all 24 forms, including the four Deoxys Formes.
+Both games give all 21 Legendary and Mythical Pokémon their own Shadow and
+shiny Shadow appearances. The gallery includes all four Deoxys Formes.
 
 [![Animated gallery of all 24 Shadow forms, with an in-game look at Articuno and Moltres](docs/images/legendary-shadow-showcase.gif)](docs/images/legendary-shadow-roster.png)
 
@@ -71,9 +71,13 @@ ROM. Open a Pokémon sheet to see its moves, abilities, and evolution requiremen
 
 Both randomized presets start at **5% shiny odds** for supported encounters,
 make trade evolutions possible in-game, and keep original shop Poké Balls.
-Poké Spots in XD roll separately for each encounter, and shinies appear on the
-field before battle. Use **Advanced** to change these rules or allow Legendary
-and Mythical Pokémon in the draw. [Preset and advanced settings](docs/USER_GUIDE.md)
+Allow Legendary and Mythical Pokémon in the draw under **Advanced**.
+[Preset and advanced settings](docs/USER_GUIDE.md)
+
+The seed determines starter shininess by default. Select **Roll starter
+shininess in-game** to roll when you start a new game while still previewing
+the starter's species, types, and moves. XD Poké Spots roll on each encounter
+and show shiny colors on the field before battle. [Shiny settings](docs/SHINIES.md)
 
 ![Duking gives a Poliwhirl in Colosseum and a shiny Marill appears at a Poké Spot in XD](docs/images/readme-story-scenes.png)
 
@@ -87,17 +91,21 @@ Rainy, and Snowy forms have shiny artwork too. [Castform in battle](docs/images/
 
 ## Download and play
 
+Install Dolphin separately. The randomizer includes RVZ conversion.
+
 1. Get the setup EXE or portable ZIP from the [latest Windows release](https://github.com/KadenHD/pokemon-orre-randomizer/releases/latest).
-   For the portable version, extract the ZIP and open `OrreRandomizer.exe`.
+   For the portable version, extract the whole ZIP and open `OrreRandomizer.exe`
+   beside the `_internal` folder.
 2. Choose your game, select your original ISO, GCM, or RVZ, and pick a preset.
 3. Choose ISO, GCM, or RVZ and click **Create ROM**. Start a fresh save in Dolphin
    to play the run you previewed.
 
-The app includes RVZ conversion and writes a separate output. Use **Create a
-game folder with a launcher** to give the run its own Dolphin settings, saves,
-and controls. Optional packs add HD menus, textures, and portraits. The launcher
-also offers 4:3 or 16:9 display and fast-forward controls.
-[Launcher setup](docs/GAME_FOLDERS.md) · [HD coverage](docs/HD_COVERAGE.md) · [Pack credits](docs/HD_SOURCES.md)
+Use **Create a game folder with a launcher** to keep the ROM, saves, and
+controls in one folder. Run `Launcher.exe` to reopen it with your chosen
+display mode and fast-forward settings. [Launcher setup](docs/GAME_FOLDERS.md)
+
+Optional packs add HD menus, textures, and portraits using artwork from
+Bun-bun45's Colosseum pack and mikeyX's XD/XG pack. [HD coverage](docs/HD_COVERAGE.md) · [Pack credits](docs/HD_SOURCES.md)
 
 The project provides no ROMs or ROM download links. Use game images you are
 legally entitled to use. You are responsible for how you obtain, use, and share
