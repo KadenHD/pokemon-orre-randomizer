@@ -18,18 +18,14 @@ preview your team, and create a separate ISO, GCM, or RVZ.
 Both games give all 21 Legendary and Mythical Pokémon their own Shadow and
 shiny Shadow appearances. The gallery includes all four Deoxys Formes.
 
-[![All 24 Shadow forms, including Articuno and Moltres in game](docs/images/legendary-shadow-showcase.gif)](docs/images/legendary-shadow-roster.png)
+[![All 24 Shadow forms, including Articuno and Moltres in game](docs/images/legendary-shadow-gallery.gif)](docs/images/legendary-shadow-forms.png)
 
 Turn on **Keep legendary Shadow appearances** in **Advanced > Shinies** to keep
 the models and portraits after purification.
 
-Shadow Rayquaza is blue, and its shiny Shadow form is white. Both games use the
-same HD textures for these two forms.
-
-![Original and Shadow Rayquaza, including their shiny forms, in Colosseum and XD](docs/images/shadow-rayquaza-ingame.png)
-
+[Full Shadow roster](docs/images/legendary-shadow-forms.png) ·
 [Mew in both games](docs/images/shadow-mew-ingame.png) ·
-[Rayquaza and Mew portraits and DNA art](docs/images/shadow-rayquaza-mew-artwork.png) ·
+[Portrait and DNA artwork](docs/images/shadow-rayquaza-mew-artwork.png) ·
 [Articuno and Moltres after purification](docs/images/legendary-shadow-effects.png) ·
 [Colosseum party portraits](docs/images/colosseum-legendary-shadow-party.png) ·
 [XD party portraits](docs/images/xd-legendary-shadow-party.png) ·
@@ -135,8 +131,8 @@ in either direction and writes a separate output file.
 3. Choose ISO, GCM, or RVZ and click **Create ROM**. Start a fresh save in Dolphin
    to play the run you previewed.
 
-Version 2.1.10 updates Shadow Mew and Rayquaza and fixes the HD skin reference
-for Spinda. [Release notes](CHANGELOG.md#2110---2026-11-30)
+Version 2.1.10 updates Shadow artwork and fixes Spinda's HD skin reference.
+[Release notes](CHANGELOG.md#2110---2026-11-30)
 
 Home offers an update when a newer stable version is available. For an existing
 game folder, use **Update a launcher...** to update its launcher and keep its
