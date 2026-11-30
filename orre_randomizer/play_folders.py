@@ -334,7 +334,7 @@ def missing_hd_packs(manifest):
     return [game for game in hd_game_requirements(manifest) if not store.installed(PACKS[game])]
 
 
-HD_CACHE_REVISION = 7
+HD_CACHE_REVISION = 9
 
 
 def _checked_cache_file(root, name, digest, cancel):

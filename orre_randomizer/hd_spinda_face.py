@@ -22,6 +22,7 @@ from PIL import Image
 
 from .engine import dna_spinda_face_hd as bridge
 from .engine.spinda_diagram import spot_rows
+from .hd_spinda_paint import sample_skin_rgb, skin_reference_recipe
 
 ASSET_SCHEMA = 1
 DONOR = "tex1_128x128_a1443261174f684e_4.png"
@@ -62,7 +63,7 @@ def author_paint(donor: Image.Image):
     if donor.size != (512, 512):
         raise ValueError("Spinda face paint requires the verified x4 material")
     donor = donor.convert("RGBA")
-    skin = donor.getpixel((0, 0))[:3]
+    skin = sample_skin_rgb(donor)
     paint = donor.crop(PAINT_CROP).resize((128, 128), Image.Resampling.LANCZOS)
     result = array("H")
     cx, cy, rx, ry = ELLIPSE
@@ -162,6 +163,7 @@ def _prepare_paint(references, pack_root, destination, profile):
                 "source_dol_sha256": profile["source_dol_sha256"],
                 "donor": {"logical_file": DONOR, **donor.metadata}, "paint_crop": list(PAINT_CROP),
                 "ellipse_native_coordinates": list(ELLIPSE), "native_bitmap_resampled": False,
+                "skin_reference": skin_reference_recipe(image),
                 "color_policy": "normal-palette-before-unchanged-native-material-color-swap"}
     return _write_assets(destination, "face-assets.json", manifest, files)
 
