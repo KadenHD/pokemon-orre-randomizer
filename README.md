@@ -5,7 +5,8 @@
 # Pokémon Orre Randomizer
 
 A free, open-source randomizer for **Pokémon Colosseum** and **Pokémon XD: Gale of Darkness**,
-with the [Fairy type](#fairy-type-and-tms) and [Deoxys's Meteorite](#deoxys-forms).
+with the Fairy type, Deoxys's Meteorite, and new Shadow forms. Pick a seed,
+preview your team, and create a separate ISO, GCM, or RVZ.
 
 **[Download for Windows](https://github.com/KadenHD/pokemon-orre-randomizer/releases/latest)** ·
 [User guide](docs/USER_GUIDE.md) · [Supported ROMs](docs/COMPATIBILITY.md) · [Changelog](CHANGELOG.md)
@@ -22,6 +23,8 @@ the models and portraits after purification.
 
 [Full roster as a still image](docs/images/legendary-shadow-roster.png) ·
 [Articuno and Moltres after purification](docs/images/legendary-shadow-effects.png) ·
+[Colosseum party portraits](docs/images/colosseum-legendary-shadow-party.png) ·
+[XD party portraits](docs/images/xd-legendary-shadow-party.png) ·
 [Shiny rates and purification](docs/SHINIES.md)
 
 ## Fairy type and TMs
@@ -39,7 +42,8 @@ Both randomized presets turn on Fairy. [Move list and learning rules](docs/FAIRY
 
 Use the reusable **Meteorite** from the Bag to switch Deoxys between Normal,
 Attack, Defense, and Speed Forme in either game. It works on Shadow Deoxys and
-preserves shiny status and purification progress.
+preserves shiny status and purification progress. The seed sets the initial form,
+and the chosen form stays with Deoxys in your save.
 
 [![The Meteorite's menu offers the same four Deoxys Formes in Colosseum and XD](docs/images/readme-meteorite.png)](docs/images/readme-meteorite.png)
 
@@ -50,7 +54,9 @@ preserves shiny status and purification progress.
 Snag and purify the original 48 Shadow Pokémon, then take a motorcycle trip
 to receive Eagun's P★DA message. Head back to the Relic Stone for a new scene
 and a battle against **Nascour and his level-70 Shadow Lugia**. You can challenge
-Nascour again until you snag Lugia.
+Nascour again until you snag Lugia. Both randomized presets turn on the quest
+with Nascour's fixed six-Pokémon team. Advanced settings let you randomize his team and
+the final Shadow encounter separately.
 
 [![Nascour and Shadow Lugia at the Relic Stone, followed by Eagun after the battle](docs/images/readme-lugia-quest.png)](docs/images/colosseum-shadow-lugia-event.gif)
 
@@ -58,32 +64,38 @@ Nascour again until you snag Lugia.
 
 ## Build and preview a run
 
-Preview starters, Shadow Pokémon, gifts, and XD Poké Spots before creating the
-ROM. Open a Pokémon sheet to see its moves, abilities, and evolution requirements.
+Preview starters, gifts, XD Poké Spots, and all 48 Colosseum or 83 XD Shadow
+Pokémon. Kept Pokémon appear automatically. Click **Calculate preview** to
+draw replacements, then click a row to see moves, abilities, and evolutions.
 
 [![The Shadow Pokémon preview in Colosseum and XD](docs/images/readme-shadow-preview.png)](docs/images/readme-shadow-preview.png)
 
 | Preset | What changes |
 | --- | --- |
-| **Pokémon only** | Species and abilities. Replacements use their own level-up moves. |
+| **Pokémon only** | Species and abilities. Replacements use their own level-up moves at the encounter level. |
 | **Pokémon + moves** | Species, abilities, moves, learnsets, TMs, and eligible items. |
 | **Unchanged copy** | Keep original game data and choose an output format. |
 
-Both randomized presets start at **5% shiny odds** for supported encounters,
-make trade evolutions possible in-game, and keep original shop Poké Balls.
-Allow Legendary and Mythical Pokémon in the draw under **Advanced**.
-[Preset and advanced settings](docs/USER_GUIDE.md)
+Both presets keep original shop Poké Balls and Shadow legends. They make trade
+evolutions possible in-game and add evolution stones to shops. In **Advanced**,
+change trainer teams, moves, types, or progression, or allow Legendary and
+Mythical Pokémon in random draws. [Preset and advanced settings](docs/USER_GUIDE.md)
 
-The seed determines starter shininess by default. Select **Roll starter
-shininess in-game** to roll when you start a new game while still previewing
-the starter's species, types, and moves. XD Poké Spots roll on each encounter
-and show shiny colors on the field before battle. [Shiny settings](docs/SHINIES.md)
+### Shiny odds and story scenes
+
+Both presets start at **5% shiny odds** for supported encounters. A Pokémon
+keeps its shiny status after capture, evolution, and purification. Under
+**Advanced > Shinies**, turn on **Roll starter shininess in-game** to roll
+when you start a new game. You can still preview the starter's species,
+types, and moves. XD Poké Spots roll on each encounter and show shiny colors
+on the field before battle. [Shiny settings](docs/SHINIES.md)
 
 ![Duking gives a Poliwhirl in Colosseum and a shiny Marill appears at a Poké Spot in XD](docs/images/readme-story-scenes.png)
 
-Supported scenes use your replacements, from the Plusle rescue to Miror B.'s
-dancers. Eagun's purification gifts and evolution stones give you more ways to
-complete your team. [Story scenes](docs/reverse-engineering/STORY_GIFT_SCENES.md) ·
+Supported scenes and dialogue follow your replacements, from the Plusle rescue
+to Miror B.'s dancers. With event gifts turned on in Colosseum, Eagun offers
+Pikachu after 10 purifications and Celebi after 25 by default. You can randomize
+both gifts and change their thresholds. [Story scenes](docs/reverse-engineering/STORY_GIFT_SCENES.md) ·
 [Purification rewards](docs/USER_GUIDE.md#colosseum-rewards)
 
 Castform changes its model and battle portrait with the weather. Its Sunny,
@@ -91,7 +103,8 @@ Rainy, and Snowy forms have shiny artwork too. [Castform in battle](docs/images/
 
 ## Download and play
 
-Install Dolphin separately. The randomizer includes RVZ conversion.
+Install Dolphin separately. The randomizer converts between ISO, GCM, and RVZ
+in either direction and writes a separate output file.
 
 1. Get the setup EXE or portable ZIP from the [latest Windows release](https://github.com/KadenHD/pokemon-orre-randomizer/releases/latest).
    For the portable version, extract the whole ZIP and open `OrreRandomizer.exe`
@@ -100,25 +113,45 @@ Install Dolphin separately. The randomizer includes RVZ conversion.
 3. Choose ISO, GCM, or RVZ and click **Create ROM**. Start a fresh save in Dolphin
    to play the run you previewed.
 
-Use **Create a game folder with a launcher** to keep the ROM, saves, and
-controls in one folder. Run `Launcher.exe` to reopen it with your chosen
-display mode and fast-forward settings. [Launcher setup](docs/GAME_FOLDERS.md)
+The v2.1.9 update fixes missing Shadow moves with Fairy turned on in XD and
+restores PC labels and full Box names in new launcher game folders.
+[Release notes](CHANGELOG.md#219---2026-11-29)
 
-Optional packs add HD menus, textures, and portraits using artwork from
-Bun-bun45's Colosseum pack and mikeyX's XD/XG pack. [HD coverage](docs/HD_COVERAGE.md) · [Pack credits](docs/HD_SOURCES.md)
+Home offers an update when a newer stable version is available. For an existing
+game folder, use **Update a launcher...** to update its launcher and keep its
+ROM and saves. [App updates](docs/USER_GUIDE.md#start-a-run) ·
+[Launcher updates](docs/GAME_FOLDERS.md#update-an-existing-launcher)
 
 The project provides no ROMs or ROM download links. Use game images you are
 legally entitled to use. You are responsible for how you obtain, use, and share
 them. [Rights and sources for game logos, artwork, and music](THIRD_PARTY_NOTICES.md#game-interface-pack)
 
+## Launcher, saves, and HD packs
+
+Turn on **Create a game folder with a launcher** to keep the ROM, saves, and
+controls together. Open `Launcher.exe` to play in original 4:3 or corrected
+16:9. Hold **Tab** to fast-forward, use **Ctrl + Tab** to toggle fast-forward,
+or hold **Shift + Tab** to slow down. **Keep music at 100%** preserves gameplay
+music speed on supported European discs. [Launcher setup](docs/GAME_FOLDERS.md)
+
+Use **My games** to reopen a run or restore a memory-card backup. The launcher
+can copy your cards before you play. To reproduce a run, keep its original disc,
+seed, settings, and engine version. Share a challenge code or export a profile
+to pass on the seed and settings. [Run library, backups, and sharing](docs/RUN_MANAGEMENT.md)
+
+Optional HD packs add menus, textures, and portraits. Each release pins the pack
+versions, and runs share the installed files. XD uses both packs, including
+Colosseum's portraits. The Colosseum pack credits Sephie and was published by
+u/Bun-bun45. The XD/XG pack is by mikeyX. [HD coverage](docs/HD_COVERAGE.md) ·
+[Pack credits and versions](docs/HD_SOURCES.md)
+
 ## Compatibility
 
 Windows 10 and 11 (64-bit). Both games support unmodified revision 0 discs from
 Europe, USA, and Japan. The interface supports English, French, German, Italian,
-Spanish, and Japanese. [Disc hashes and supported languages](docs/COMPATIBILITY.md)
-
-Share a challenge code or export a profile to reproduce a run with the same
-original disc and engine version. [Profiles and run management](docs/RUN_MANAGEMENT.md)
+Spanish, and Japanese, with English as the fallback for other system languages.
+The ROM determines the available in-game languages.
+[Disc hashes and supported languages](docs/COMPATIBILITY.md)
 
 ## Run from source
 
@@ -131,5 +164,9 @@ python -m pip install -e .
 python -m orre_randomizer
 ```
 
+To add RVZ support and native LZSS in a source checkout, install Rust and the
+Windows C/C++ toolchain, then run `python scripts/build_native.py`.
+
 [Contributing](CONTRIBUTING.md) · [Windows build](docs/BUILD_WINDOWS.md) ·
-[Validation reports](docs/VALIDATION.md) · [MIT license](LICENSE)
+[Release guide](docs/RELEASE.md) · [Validation reports](docs/VALIDATION.md) ·
+[MIT license](LICENSE)
