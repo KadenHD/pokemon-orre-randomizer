@@ -14,6 +14,7 @@ from PySide6.QtGui import QImage
 
 from .engine.spinda_diagram import RECIPE, spot_rows
 from .hd_images import load_texture, resolve_texture
+from .hd_spinda_paint import sample_skin_rgb, skin_reference_recipe
 
 
 DONOR = "tex1_128x128_a1443261174f684e_4.png"
@@ -38,7 +39,7 @@ def _paint(path: str, modified_ns: int):
     image = Image.frombytes("RGBA", (qimage.width(), qimage.height()), raw, "raw", "RGBA", qimage.bytesPerLine())
     scale = qimage.width() / 512
     crop = image.crop(tuple(round(v * scale) for v in _PAINT_CROP))
-    skin = image.getpixel((0, 0))[:3]
+    skin = sample_skin_rgb(image)
     # Supersample the vector boundary; the painted colour comes from the pack.
     stamp = []
     cx, cy, rx, ry = _ELLIPSE
@@ -50,7 +51,7 @@ def _paint(path: str, modified_ns: int):
             color = crop.getpixel((min(crop.width - 1, x * crop.width // 32),
                                    min(crop.height - 1, y * crop.height // 32)))[:3]
             stamp.append((*color, round(coverage * 255 / 16)))
-    return stamp, skin, loaded.metadata
+    return stamp, skin, {**loaded.metadata, 'skin_reference': skin_reference_recipe(image)}
 
 
 def render_spinda_diagram_layer(transform: dict, pack_roots) -> tuple[QImage, list[dict]]:
