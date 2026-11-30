@@ -11,17 +11,25 @@ preview your team, and create a separate ISO, GCM, or RVZ.
 **[Download for Windows](https://github.com/KadenHD/pokemon-orre-randomizer/releases/latest)** ·
 [User guide](docs/USER_GUIDE.md) · [Supported ROMs](docs/COMPATIBILITY.md) · [Changelog](CHANGELOG.md)
 
+![Game selection in Pokémon Orre Randomizer](docs/images/home.png)
+
 ## Shadow forms for Legendary and Mythical Pokémon
 
 Both games give all 21 Legendary and Mythical Pokémon their own Shadow and
 shiny Shadow appearances. The gallery includes all four Deoxys Formes.
 
-[![Animated gallery of all 24 Shadow forms, with an in-game look at Articuno and Moltres](docs/images/legendary-shadow-showcase.gif)](docs/images/legendary-shadow-roster.png)
+[![All 24 Shadow forms, including Articuno and Moltres in game](docs/images/legendary-shadow-showcase.gif)](docs/images/legendary-shadow-roster.png)
 
 Turn on **Keep legendary Shadow appearances** in **Advanced > Shinies** to keep
 the models and portraits after purification.
 
-[Full roster as a still image](docs/images/legendary-shadow-roster.png) ·
+Shadow Rayquaza is blue, and its shiny Shadow form is white. Both games use the
+same HD textures for these two forms.
+
+![Original and Shadow Rayquaza, including their shiny forms, in Colosseum and XD](docs/images/shadow-rayquaza-ingame.png)
+
+[Mew in both games](docs/images/shadow-mew-ingame.png) ·
+[Rayquaza and Mew portraits and DNA art](docs/images/shadow-rayquaza-mew-artwork.png) ·
 [Articuno and Moltres after purification](docs/images/legendary-shadow-effects.png) ·
 [Colosseum party portraits](docs/images/colosseum-legendary-shadow-party.png) ·
 [XD party portraits](docs/images/xd-legendary-shadow-party.png) ·
@@ -58,9 +66,11 @@ Nascour again until you snag Lugia. Both randomized presets turn on the quest
 with Nascour's fixed six-Pokémon team. Advanced settings let you randomize his team and
 the final Shadow encounter separately.
 
-[![Nascour and Shadow Lugia at the Relic Stone, followed by Eagun after the battle](docs/images/readme-lugia-quest.png)](docs/images/colosseum-shadow-lugia-event.gif)
+| The Relic Stone | After the battle |
+| --- | --- |
+| ![Nascour and Shadow Lugia at the Relic Stone](docs/images/colosseum-shadow-lugia-event.gif) | ![Eagun after Shadow Lugia's capture](docs/images/colosseum-shadow-lugia-aftermath.png) |
 
-[Watch the scene](docs/images/colosseum-shadow-lugia-event.gif) · [Quest and team settings](docs/USER_GUIDE.md#colosseums-optional-shadow-lugia-event)
+[Quest and team settings](docs/USER_GUIDE.md#colosseums-optional-shadow-lugia-event)
 
 ## Build and preview a run
 
@@ -81,6 +91,11 @@ evolutions possible in-game and add evolution stones to shops. In **Advanced**,
 change trainer teams, moves, types, or progression, or allow Legendary and
 Mythical Pokémon in random draws. [Preset and advanced settings](docs/USER_GUIDE.md)
 
+| Colosseum | XD |
+| --- | --- |
+| ![Colosseum advanced settings](docs/images/colosseum-advanced.png) | ![XD advanced settings](docs/images/xd-advanced.png) |
+| ![Colosseum Pokémon sheet with evolution requirements](docs/images/pokemon-sheet.png) | ![XD Pokémon sheet with evolution requirements](docs/images/xd-pokemon-sheet.png) |
+
 ### Shiny odds and story scenes
 
 Both presets start at **5% shiny odds** for supported encounters. A Pokémon
@@ -98,6 +113,13 @@ Pikachu after 10 purifications and Celebi after 25 by default. You can randomize
 both gifts and change their thresholds. [Story scenes](docs/reverse-engineering/STORY_GIFT_SCENES.md) ·
 [Purification rewards](docs/USER_GUIDE.md#colosseum-rewards)
 
+| Colosseum | XD |
+| --- | --- |
+| ![Randomized Colosseum starting party](docs/images/colosseum-starters-ingame.png) | ![Randomized XD starter in the party summary](docs/images/xd-starter-ingame.png) |
+| ![Miror B. dances with his randomized Pokémon](docs/images/colosseum-pyrite-dancers.gif) | ![Randomized Pokémon dance at Gateon Port's lighthouse](docs/images/xd-lighthouse-dancers.png) |
+
+![Randomized starters arrive by motorcycle at Outskirt Stand](docs/images/colosseum-motorcycle-arrival.gif)
+
 Castform changes its model and battle portrait with the weather. Its Sunny,
 Rainy, and Snowy forms have shiny artwork too. [Castform in battle](docs/images/castform-live-portraits.png)
 
@@ -113,9 +135,8 @@ in either direction and writes a separate output file.
 3. Choose ISO, GCM, or RVZ and click **Create ROM**. Start a fresh save in Dolphin
    to play the run you previewed.
 
-The v2.1.9 update fixes missing Shadow moves with Fairy turned on in XD and
-restores PC labels and full Box names in new launcher game folders.
-[Release notes](CHANGELOG.md#219---2026-11-29)
+Version 2.1.10 updates Shadow Mew and Rayquaza and fixes the HD skin reference
+for Spinda. [Release notes](CHANGELOG.md#2110---2026-11-30)
 
 Home offers an update when a newer stable version is available. For an existing
 game folder, use **Update a launcher...** to update its launcher and keep its
@@ -134,16 +155,30 @@ controls together. Open `Launcher.exe` to play in original 4:3 or corrected
 or hold **Shift + Tab** to slow down. **Keep music at 100%** preserves gameplay
 music speed on supported European discs. [Launcher setup](docs/GAME_FOLDERS.md)
 
+| Colosseum launcher | XD launcher |
+| --- | --- |
+| ![Colosseum launcher with display, audio, and backup controls](docs/images/colosseum-launcher.png) | ![XD launcher with display, audio, and backup controls](docs/images/xd-launcher.png) |
+
 Use **My games** to reopen a run or restore a memory-card backup. The launcher
 can copy your cards before you play. To reproduce a run, keep its original disc,
 seed, settings, and engine version. Share a challenge code or export a profile
 to pass on the seed and settings. [Run library, backups, and sharing](docs/RUN_MANAGEMENT.md)
+
+| My games | Save backups |
+| --- | --- |
+| ![Local run library](docs/images/run-library.png) | ![Memory-card backup history](docs/images/save-backups.png) |
+| **Storage** | **Challenge code** |
+| ![Storage and cleanup controls](docs/images/storage.png) | ![Challenge code and settings preview](docs/images/challenge-code.png) |
+
+[Diagnostic export screenshot](docs/images/support-diagnostic.png)
 
 Optional HD packs add menus, textures, and portraits. Each release pins the pack
 versions, and runs share the installed files. XD uses both packs, including
 Colosseum's portraits. The Colosseum pack credits Sephie and was published by
 u/Bun-bun45. The XD/XG pack is by mikeyX. [HD coverage](docs/HD_COVERAGE.md) ·
 [Pack credits and versions](docs/HD_SOURCES.md)
+
+![HD pack manager](docs/images/hd-packs.png)
 
 ## Compatibility
 

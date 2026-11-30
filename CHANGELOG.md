@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.1.10 - 2026-11-30
+
+- Give Shadow Mew and shiny Shadow Mew a consistent coat color, including the tail. Update their portraits and Colosseum DNA artwork.
+- Refine both Shadow Rayquaza palettes and use the same HD textures in Colosseum and XD. Update their portraits and rebuild their whole-body DNA art from the current models.
+- Correct the Spinda skin reference used for HD artwork.
+- Refresh the README gallery and add in-game and artwork comparisons.
+
 ## 2.1.9 - 2026-11-29
 
 - Fix missing Shadow moves in XD when Fairy type is enabled.

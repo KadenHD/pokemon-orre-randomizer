@@ -4,30 +4,30 @@
   "description": "English application and gameplay captures. Each entry records its capture version; unchanged earlier gameplay images are retained.",
   "files": {
     "legendary-shadow-showcase.gif": {
-      "bytes": 2651545,
-      "sha256": "9537b1f933813c4700b97b897640eeec7922266b29abf3850aad1ea2c8e77c56",
+      "bytes": 2649783,
+      "sha256": "e3911296603bf4d73606d55bbd7676a97831754a04b4c8c4efcddfdb0456b816",
       "kind": "model-gallery",
       "language": "en",
       "game": "both",
       "width": 1120,
       "height": 590,
-      "captured_in_version": "2.1.8",
+      "captured_in_version": "2.1.10",
       "description": "Six panels show all 24 Legendary and Mythical Shadow forms in their two palettes.",
-      "source": "Final HD model renders and European XD Dolphin captures of Articuno and Moltres after purification, with their Shadow appearances retained.",
+      "source": "HD model renders and in-game Articuno and Moltres captures with their Shadow appearances retained. Rayquaza uses the same HD textures in Colosseum and XD. Mew uses its revised palettes.",
       "frames": 24,
       "duration_ms": 23460
     },
     "legendary-shadow-roster.png": {
-      "bytes": 850750,
-      "sha256": "84cd286741b493f18b64b099eefafa05fe4bfde70e1eb054463eec96509db1b2",
+      "bytes": 852386,
+      "sha256": "159b70573f8c451cfdc517b13f1edabecfdca903e0d7af5ff47bdd708757334b",
       "kind": "model-gallery",
       "language": "en",
       "game": "both",
       "width": 1320,
       "height": 1996,
-      "captured_in_version": "2.1.8",
+      "captured_in_version": "2.1.10",
       "description": "Single-sheet roster of all 24 Legendary and Mythical Shadow forms in both palettes.",
-      "source": "The same final HD renders and aura-free purified XD Dolphin captures as the animated gallery."
+      "source": "HD model renders and in-game Articuno and Moltres captures with their Shadow appearances retained. Rayquaza uses the same HD textures in Colosseum and XD. Mew uses its revised palettes."
     },
     "legendary-shadow-effects.png": {
       "bytes": 115082,
@@ -905,6 +905,42 @@
       "captured_in_version": "2.1.5",
       "description": "Final Fairy typing, move descriptions and natural learning in the Pokemon sheet.",
       "source": "Actual muted Qt widgets, using a catalog authenticated against the installed native test ROM. No personal ROM, save or preferences changed."
+    },
+    "shadow-mew-ingame.png": {
+      "bytes": 61950,
+      "sha256": "44648cd3e649add5dee496749f300f9cfdb8bac582e82dd07b17bb4f129612cc",
+      "kind": "gameplay-comparison",
+      "language": "en",
+      "game": "both",
+      "width": 732,
+      "height": 495,
+      "captured_in_version": "2.1.10",
+      "description": "Shadow and shiny Shadow Mew, with uniform coat colors and red eyes in both games.",
+      "source": "Cropped native Dolphin summary views of purified Mew with the Shadow appearance retained. European test ROMs and copied test cards."
+    },
+    "shadow-rayquaza-ingame.png": {
+      "kind": "gameplay",
+      "language": "en",
+      "game": "both",
+      "description": "Original and Shadow Rayquaza, including their shiny forms, in both games.",
+      "source": "Dolphin summary captures from European Colosseum and XD. Native textures throughout.",
+      "bytes": 171143,
+      "sha256": "2694468937aaff70768deea6379ea44190fd3bd923696a2f93a0da2e69cf7c8d",
+      "width": 1120,
+      "height": 681,
+      "captured_in_version": "2.1.10"
+    },
+    "shadow-rayquaza-mew-artwork.png": {
+      "kind": "model-gallery",
+      "language": "en",
+      "game": "both",
+      "description": "Native and HD portraits and full-body DNA art for Shadow Rayquaza and Mew.",
+      "source": "The portrait and DNA images ship in the appearance pack. The flat backgrounds frame the transparent art.",
+      "bytes": 275678,
+      "sha256": "bb305113d7edb5692f7fd87b45904db3283baf5a746b4ffdbeed4890fcaeef89",
+      "width": 1098,
+      "height": 867,
+      "captured_in_version": "2.1.10"
     }
   }
 }
