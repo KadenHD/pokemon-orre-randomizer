@@ -1108,6 +1108,8 @@ class MainWindow(QMainWindow):
         self.rule_fields["trainer_level_multiplier"].setEnabled(not progressive)
         for name in ("early_level_multiplier", "mid_level_multiplier", "late_level_multiplier"):
             self.rule_fields[name].setEnabled(progressive)
+        for name in ("capture_rate_multiplier", "minimum_catch_rate"):
+            self.rule_fields[name].setEnabled(not self.rule_checks["guaranteed_capture"].isChecked())
         self.create_button.setText(self.text("Créer le dossier" if self.play_folder.enabled.isChecked() else "Créer la ROM" if self.current_options().has_changes
                                              else "Créer une copie à l’identique"))
         options = self.current_options()

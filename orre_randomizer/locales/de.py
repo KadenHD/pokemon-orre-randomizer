@@ -647,11 +647,12 @@ OPTION_TEXTS = {'readable_stone_names': ('Steinnamen lesbarer machen',
  'trainer_level_multiplier': ('Gegnerlevel ×',
                               'Multipliziert Level innerhalb von 1 bis 100. Starter und geschenkte Pokémon '
                               'behalten ihr Level.'),
- 'capture_rate_multiplier': ('Crypto-Fangraten ×',
-                             'Multipliziert die Fangraten aller 48 Crypto-Pokémon bis höchstens 255.'),
- 'minimum_catch_rate': ('Mindestfangrate',
-                        '0: kein zusätzliches Minimum. Andere Werte heben niedrigere Fangraten auf diese '
-                        'Grenze an.'),
+ 'capture_rate_multiplier': ('Basis-Fangrate ×',
+                             'Multipliziert die Basis-Fangrate aller fangbaren Pokémon bis höchstens 255. KP, Status und Ball wirken sich weiterhin aus.'),
+ 'minimum_catch_rate': ('Mindestwert der Basis-Fangrate',
+                        'Wendet den Mindestwert nach der Multiplikation an. Bei 0 gilt kein Mindestwert. Auch mit 255 kann der Fang scheitern.'),
+ 'guaranteed_capture': ('Garantierter Fang (100 %)',
+                        'Jeder erlaubte Wurf gelingt unabhängig von KP, Status und Ball. Der geworfene Ball wird verbraucht.'),
  'randomize_tm_moves': ('Die 50 TM-Attacken mischen',
                         'Mischt die 50 TM-Attacken mit ihren Beschreibungen. Alle acht VMs bleiben '
                         'unverändert.'),

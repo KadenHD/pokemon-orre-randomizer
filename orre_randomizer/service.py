@@ -57,6 +57,7 @@ from .engine.plusle_actor import ACTOR_ARCHIVES, OVERSIZED_FIELD_SPECIES, compan
 from .engine.miror_scene import MIROR_CAVE, patch_cave_dancers, synchronize_cave_team
 from .engine.plusle_dialogue import ARCHIVE_NAMES as PLUSLE_DIALOGUE_ARCHIVES, patch_dialogue
 from .engine.qol_rules import apply_qol_rules
+from .engine.capture_rules import apply_capture_rules
 from .pokemon_details import append_postgame_trainer_details, build_detail_catalog
 from .journal import render_journal
 from .snag_list import apply_snag_list_identities
@@ -75,7 +76,7 @@ ISO_SHA256 = "1e3b4aa806ac3367cca13496f7701137e9437e7bac0101f75b9b137633a10aa9"
 DOL_SIZE = 4_096_576
 CHUNK = 8 * 1024 * 1024
 Progress = Callable[[int, str], None]
-ENGINE_VERSION = "starter-shiny-roll-v31"
+ENGINE_VERSION = "capture-rules-v32"
 
 
 @dataclass(frozen=True, slots=True)
@@ -529,6 +530,7 @@ def build_patches(iso: Path, boot: bytes, seed: str, options: Options,
             from .deoxys_display import install_display_reader
             dol, deoxys_display = install_display_reader(original_dol, dol, region.game_id)
         dol, summary["quality_of_life"] = apply_qol_rules(original_dol, dol, options)
+        dol, summary["capture_rules"] = apply_capture_rules(original_dol, dol, region.game_id, options)
         if options.has_changes:
             from .engine.postgame_boss import bonus_shadow_species
             dol, summary["snag_list"] = apply_snag_list_identities(

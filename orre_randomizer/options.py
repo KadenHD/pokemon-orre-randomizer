@@ -90,8 +90,9 @@ class Options:
     late_level_multiplier: float = setting(1.0, "Fin - niveaux d’origine 51-100 ×", "Niveaux et capture", "Multiplicateur des adversaires de niveau d’origine 51 à 100 lorsque la difficulté progressive est activée.", kind="float", minimum=0.5, maximum=2.0, step=0.05)
     experience_multiplier: float = setting(1.0, "Expérience gagnée ×", "Niveaux et capture", "Multiplie l’expérience gagnée en combat. ×1 conserve le jeu d’origine. Ne change pas l’expérience de départ des starters et cadeaux.", kind="float", minimum=0.25, maximum=5.0, step=0.25, decimals=2)
     purification_multiplier: int = setting(1, "Vitesse de purification ×", "Niveaux et capture", "Multiplie les diminutions de la jauge obscure. ×1 conserve le jeu d’origine ; la purification finale à la Relique reste nécessaire.", kind="int", minimum=1, maximum=10, step=1)
-    capture_rate_multiplier: float = setting(1.0, "Taux de capture des obscurs ×", "Niveaux et capture", "Multiplie les taux de capture des obscurs, jusqu’à un maximum de 255.", kind="float", minimum=0.25, maximum=5.0, step=0.25)
-    minimum_catch_rate: int = setting(0, "Taux de capture minimum", "Niveaux et capture", "0 : aucun minimum ajouté. Une autre valeur relève les taux de capture inférieurs à ce seuil.", kind="int", minimum=0, maximum=255, step=5)
+    capture_rate_multiplier: float = setting(1.0, "Taux de capture de base ×", "Niveaux et capture", "Multiplie le taux de base de tous les Pokémon capturables, avec un plafond de 255. Les PV, le statut et la Ball comptent toujours.", kind="float", minimum=0.25, maximum=5.0, step=0.25)
+    minimum_catch_rate: int = setting(0, "Taux de capture de base minimum", "Niveaux et capture", "Applique ce minimum après le multiplicateur. 0 désactive le minimum. Un taux de base de 255 ne garantit pas la capture.", kind="int", minimum=0, maximum=255, step=5)
+    guaranteed_capture: bool = rule("Capture garantie (100 %)", "Niveaux et capture", "Réussit chaque lancer autorisé, quels que soient les PV, le statut et la Ball. Le jeu consomme la Ball lancée.", False)
 
     randomize_tm_moves: bool = rule("Mélanger les capacités des CT", "CT", "Échange les capacités des CT et leurs descriptions. Les huit CS restent inchangées.", False)
     tm_compatibility_mode: str = setting("original", "Compatibilité des CT", "CT", "Choisissez si chaque Pokémon garde ses CT d’origine, suit ses types actuels, apprend toutes les CT ou reçoit des compatibilités au hasard. Les CS restent inchangées.", kind="choice", choices=(("original", "D’origine"), ("type", "Selon les types"), ("universal", "Toutes les CT"), ("random", "Au hasard")))
@@ -137,7 +138,7 @@ class Options:
         active = ("randomize_trainers", "randomize_shadows", *SPECIAL_OPTIONS.values(),
                   "randomize_trainer_moves", "randomize_starter_moves", "randomize_gift_moves",
                   "randomize_learnsets", "randomize_abilities", "randomize_stats", "enable_fairy_type", "randomize_types", "randomize_held_items",
-                  "randomize_tm_moves", "randomize_field_items", "randomize_shop_items", "boss_stronger", "boss_team_variety", "trainer_force_evolved", "custom_shinies", "accessible_event_gifts", "postgame_shadow_lugia", "keep_shadow_lugia_after_purification")
+                  "randomize_tm_moves", "randomize_field_items", "randomize_shop_items", "boss_stronger", "boss_team_variety", "trainer_force_evolved", "custom_shinies", "accessible_event_gifts", "postgame_shadow_lugia", "keep_shadow_lugia_after_purification", "guaranteed_capture")
         return (any(getattr(self, name) for name in active) or self.readable_stone_names or bool(self.evolution_groups) or bool(self.stone_shops)
                 or (any(value != 1.0 for value in (self.early_level_multiplier, self.mid_level_multiplier, self.late_level_multiplier)) if self.progressive_levels else self.trainer_level_multiplier != 1.0)
                 or self.experience_multiplier != 1.0 or self.purification_multiplier != 1

@@ -708,12 +708,12 @@ OPTION_TEXTS = {'readable_stone_names': ('Espacios en los nombres de piedras',
  'trainer_level_multiplier': ('Niveles de los rivales ×',
                               'Multiplica los niveles, entre 1 y 100. Los iniciales y los Pokémon de regalo '
                               'conservan sus niveles.'),
- 'capture_rate_multiplier': ('Ratios de captura oscuros ×',
-                             'Multiplica los ratios de captura de los 48 Pokémon oscuros, hasta un máximo de '
-                             '255.'),
- 'minimum_catch_rate': ('Ratio de captura mínimo',
-                        '0: sin mínimo añadido. Los demás valores elevan los ratios inferiores a este '
-                        'umbral.'),
+ 'capture_rate_multiplier': ('Índice de captura base ×',
+                             'Multiplica el índice base de todos los Pokémon que puedes capturar, hasta 255. Los PS, el estado y la Poké Ball siguen influyendo.'),
+ 'minimum_catch_rate': ('Índice de captura base mínimo',
+                        'Aplica este mínimo después del multiplicador. El 0 desactiva el mínimo. Un índice base de 255 no garantiza la captura.'),
+ 'guaranteed_capture': ('Captura garantizada (100 %)',
+                        'Cada lanzamiento permitido tiene éxito sin importar los PS, el estado ni la Poké Ball. Se gasta la Poké Ball que lances.'),
  'randomize_tm_moves': ('Mezclar los 50 movimientos de MT',
                         'Mezcla los 50 movimientos de las MT con sus descripciones. Las ocho MO no cambian.'),
  'tm_compatibility_mode': ('Compatibilidad con MT',

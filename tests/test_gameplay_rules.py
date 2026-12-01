@@ -232,7 +232,7 @@ class PalGameplayIntegrationTests(unittest.TestCase):
         picks = [struct.unpack_from(">H", self.result, row["offset"])[0] for row in self.shadow_rows]
         self.assertEqual(len({families[i] for i in picks}), 48)
 
-    def test_levels_capture_and_useful_items_stay_in_bounds(self):
+    def test_levels_useful_items_and_unchanged_base_rates(self):
         for row in self.rows:
             pos = row["offset"]
             self.assertEqual(self.result[pos + 4], min(100, self.original[pos + 4] * 2))
@@ -245,7 +245,7 @@ class PalGameplayIntegrationTests(unittest.TestCase):
         shadow = self.tables["shadow"]
         for row in self.shadow_rows:
             pos = shadow["offset"] + row["shadow_id"] * shadow["stride"]
-            self.assertEqual(self.result[pos], min(255, max(200, self.original[pos] * 5)))
+            self.assertEqual(self.result[pos], self.original[pos])
         self.assertTrue(any(self.result[row["offset"] + 4] == 100 for row in self.rows))
 
     def test_starting_moves_and_gift_hooks_use_final_species_and_preserve_exp(self):

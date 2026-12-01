@@ -10,6 +10,7 @@ from pathlib import Path
 import struct
 
 from .engine.analyze_game import FormatError, check_range, parse_fsys, parse_rel, u32
+from .engine.capture_rules import apply_capture_rules
 from .engine.inspect_tables import localized_names, rel_symbols, u16
 from .engine.message_bank import patch_species_archive
 from .engine.pool_filters import allowed_replacement
@@ -24,8 +25,7 @@ from .engine.survey_assets import fst_inventory
 from .engine.unown_form import unown_form
 from .options import Options, rule, setting
 from .settings_presentation import effective_xd_setting_names
-from .xd_battle_rules import (apply_deck_rules, apply_dol_battle_rules, apply_shadow_rules,
-                              boss_shadows, deck_rules_active, shadow_rules_active)
+from .xd_battle_rules import apply_deck_rules, apply_dol_battle_rules, boss_shadows, deck_rules_active
 from .xd_gifts import (DUKING_TRADES, GIFT_BASELINES, GIFT_TRADE_REQUIREMENTS, HORDEL_SHADOW,
                        TOGEPI, patch_gifts, patch_hordel_gift)
 from .xd_item_rules import apply_field_items, apply_shop_items
@@ -53,7 +53,7 @@ from .xd_starter_progression import (
     patch_starter_progression, validate_starter_progression,
 )
 
-VERSION = "xd-starter-shiny-roll-v23"
+VERSION = "xd-capture-rules-v24"
 DRAW_VERSION = "xd-story-sha256-v1"
 REGIONS = {
     "GXXP01": Region("GXXP01", "Europe",
@@ -157,6 +157,7 @@ class XDOptions:
     late_level_multiplier: float = _shared("late_level_multiplier")
     capture_rate_multiplier: float = _shared("capture_rate_multiplier")
     minimum_catch_rate: int = _shared("minimum_catch_rate")
+    guaranteed_capture: bool = _shared("guaranteed_capture")
     experience_multiplier: float = _shared("experience_multiplier")
     purification_multiplier: int = _shared("purification_multiplier", description=
         "Multiplie les diminutions de la jauge obscure. ×1 conserve le jeu d’origine ; la purification finale reste nécessaire.")
@@ -749,19 +750,8 @@ def build_patches(iso: Path, boot: bytes, seed: str, options: XDOptions, progres
     spinda_trainers = {}
     for suffix in suffixes:
         dark_name = f"DeckData_DarkPokemon{suffix}.bin"
-        dark_index, dark = _member(deck_archive, members, dark_name)
+        _, dark = _member(deck_archive, members, dark_name)
         story_shadows = _shadow_slots(dark)
-        if shadow_rules_active(options):
-            new_dark, summary["shadow_rules"] = apply_shadow_rules(
-                dark, story_shadows, options, protected_shadows=PROTECTED_SHADOWS,
-            )
-            if new_dark != dark:
-                replacements.setdefault("deck_archive.fsys", {})[dark_index] = new_dark
-                common_archive, common_members = archives["common.fsys"]
-                mirror_index, mirror = _member(common_archive, common_members, dark_name)
-                if mirror != dark:
-                    raise FormatError("XD Shadow deck copies disagree")
-                replacements.setdefault("common.fsys", {})[mirror_index] = new_dark
         for name in deck_names:
             checkpoint(cancel)
             deck_file = f"DeckData_{name}{suffix}.bin"
@@ -944,6 +934,7 @@ def build_patches(iso: Path, boot: bytes, seed: str, options: XDOptions, progres
             for row in deck["shadows"]:
                 row["shiny"] = shadow_status[str(row["shadow_id"])]
     dol, summary["battle_progression"] = apply_dol_battle_rules(original_dol, dol, region.game_id, options)
+    dol, summary["capture_rules"] = apply_capture_rules(original_dol, dol, region.game_id, options)
     deoxys_display = None
     if has_changes:
         from .deoxys_display import install_display_reader

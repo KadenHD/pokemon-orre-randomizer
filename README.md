@@ -131,8 +131,9 @@ in either direction and writes a separate output file.
 3. Choose ISO, GCM, or RVZ and click **Create ROM**. Start a fresh save in Dolphin
    to play the run you previewed.
 
-Version 2.1.10 updates Shadow artwork and fixes Spinda's HD skin reference.
-[Release notes](CHANGELOG.md#2110---2026-11-30)
+Version 2.1.11 extends catch-rate settings to all catchable Pokémon and adds
+an optional guaranteed capture setting in both games.
+[Release notes](CHANGELOG.md#2111---2026-12-01)
 
 Home offers an update when a newer stable version is available. For an existing
 game folder, use **Update a launcher...** to update its launcher and keep its

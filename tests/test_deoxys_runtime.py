@@ -119,7 +119,7 @@ def fixture(layout):
 def mock_fixture(original, region):
     stack = ExitStack()
     stack.enter_context(patch("orre_randomizer.deoxys_runtime.dol_layout", return_value=region))
-    stack.enter_context(patch("orre_randomizer.castform_portraits.dol_layout", return_value=region))
+    stack.enter_context(patch("orre_randomizer.engine.dol_text.dol_layout", return_value=region))
     stack.enter_context(patch.dict(WEATHER_LAYOUTS, {region.game_id:
         {**WEATHER_LAYOUTS[region.game_id], "sha256": hashlib.sha256(original).hexdigest()}}))
     return stack

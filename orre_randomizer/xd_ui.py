@@ -455,6 +455,8 @@ class XDWorkspace(QWidget):
             return options.randomize_starter and options.starter_species == 0
         if name == "trainer_level_multiplier":
             return not options.progressive_levels
+        if name in ("capture_rate_multiplier", "minimum_catch_rate"):
+            return not options.guaranteed_capture
         if name == "tm_ensure_offensive":
             return options.tm_compatibility_mode != "original"
         required = DEPENDENCIES.get(name)

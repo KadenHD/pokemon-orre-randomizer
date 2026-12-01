@@ -16,7 +16,6 @@ from orre_randomizer.xd_battle_rules import (
     _purification_stub,
     apply_deck_rules,
     apply_dol_battle_rules,
-    apply_shadow_rules,
     append_xd_dol_text,
     experience_numerator,
 )
@@ -162,23 +161,6 @@ class XDBattleRulesTests(unittest.TestCase):
         assert all(u16(output, start + i * 0x20) in (2, 3) for i in range(1, 4))
         assert u16(output, start + 4 * 0x20) == 1
 
-
-    def test_xd_shadow_rates_preserve_protected_rows_gauge_and_capture_level(self):
-        dark = bytearray(0x20 + 128 * 0x18)
-        struct.pack_into(">4sII", dark, 0x10, b"DDPK", 0x10 + 128 * 0x18, 128)
-        for sid, index, catch_rate in ((1, 4, 33), (2, 5, 3), (3, 8, 225)):
-            pos = 0x20 + sid * 0x18
-            struct.pack_into(">BBBBHHH", dark, pos, 0, catch_rate, 11, 0x80, 0, index, 1501)
-        dark = bytes(dark)
-        slots = {1: 4, 2: 5, 3: 8}
-        options = _options(capture_rate_multiplier=2, minimum_catch_rate=80)
-        output, report = apply_shadow_rules(dark, slots, options, protected_shadows={2})
-        assert [row["after"] for row in report["capture_edits"]] == [80, 255]
-        allowed = {0x20 + sid * 0x18 + 1 for sid in (1, 3)}
-        assert {i for i, (a, b) in enumerate(zip(dark, output, strict=True)) if a != b} == allowed
-        assert apply_shadow_rules(dark, slots, _options(), protected_shadows={2})[0] == dark
-        with self.assertRaisesRegex(FormatError, "invalid XD Shadow record"):
-            apply_shadow_rules(dark, {1: 5}, options, protected_shadows={2})
 
     def test_xd_battle_experience_hook_scales_award_and_retains_native_zero(self):
         for game_id, (section, _, _) in ARENA.items():

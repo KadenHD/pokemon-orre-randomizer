@@ -1,9 +1,8 @@
-"""XD battle rules for referenced DPKM slots and active DDPK encounters."""
+"""XD rules for referenced DPKM battle slots and battle progression."""
 from __future__ import annotations
 
 from functools import lru_cache
 import hashlib
-import math
 import struct
 
 from .engine.analyze_game import FormatError, check_range, parse_dol, u32
@@ -17,8 +16,6 @@ from .engine.shiny_rules import _Code
 
 DPKM_STRIDE = 0x20
 DPKM_MOVES = (0x14, 0x16, 0x18, 0x1A)
-DDPK_STRIDE = 0x18
-DDPK_START = 0x20
 # Story fights and rematches, excluding the intro and roaming templates.
 BOSS_TRAINERS = {
     61: 6067, 72: 6103, 104: 6127, 134: 6103, 165: 6130, 173: 6067,
@@ -78,10 +75,6 @@ def boss_shadows(deck):
             raise FormatError("unexpected XD story boss identity")
         result.update(u16(deck, pos + 0x1C + 2 * slot) for slot in range(6) if deck[pos + 4] & (1 << slot))
     return result
-
-
-def shadow_rules_active(options):
-    return options.capture_rate_multiplier != 1.0 or options.minimum_catch_rate != 0
 
 
 def _deck_teams(deck, shadow_slots):
@@ -297,34 +290,6 @@ def apply_deck_rules(original, current, name, shadow_slots, seed, options, *, mo
             struct.pack_into(">H", result, pos + 4, after_item)
             report["held_item_edits"].append({"index": index, "shadow_id": sid,
                                              "before": before_item, "after": after_item})
-    return bytes(result), report
-
-
-def apply_shadow_rules(dark, shadow_slots, options, *, protected_shadows):
-    """Apply capture settings to the active DDPK rows."""
-    report = {"capture_edits": []}
-    if not shadow_rules_active(options):
-        return dark, report
-    if (dark[0x10:0x14] != b"DDPK" or u32(dark, 0x18) != 128
-            or len(dark) != DDPK_START + 128 * DDPK_STRIDE):
-        raise FormatError("unexpected XD Shadow deck")
-    capture = options.capture_rate_multiplier
-    minimum = options.minimum_catch_rate
-    result = bytearray(dark)
-    for sid, index in sorted(shadow_slots.items()):
-        if not 1 <= sid <= 83:
-            raise FormatError("invalid XD Shadow ID")
-        pos = DDPK_START + sid * DDPK_STRIDE
-        if dark[pos + 3] != 0x80 or u16(dark, pos + 6) != index:
-            raise FormatError("invalid XD Shadow record")
-        if sid in protected_shadows:
-            continue
-        old_catch = dark[pos + 1]
-        if old_catch:
-            new_catch = min(255, max(minimum, 1, math.floor(old_catch * capture + 0.5)))
-            if new_catch != old_catch:
-                result[pos + 1] = new_catch
-                report["capture_edits"].append({"shadow_id": sid, "before": old_catch, "after": new_catch})
     return bytes(result), report
 
 

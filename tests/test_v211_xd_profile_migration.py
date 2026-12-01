@@ -30,7 +30,8 @@ class V211XDProfileMigrationTests(unittest.TestCase):
                 self.assertTrue(old.engine_migration)
                 self.assertEqual(old.seed, payload['seed'])
                 self.assertEqual(json.loads(json.dumps(asdict(old.options))),
-                                 {**payload['options'], 'enable_fairy_type': False, 'roll_starter_shiny_in_game': False})
+                                 {**payload['options'], 'enable_fairy_type': False, 'roll_starter_shiny_in_game': False,
+                                  'guaranteed_capture': False})
                 current = profiles.configuration_data(old.seed, old.options)
                 self.assertEqual(current['engine_version'], xd.VERSION)
                 self.assertNotEqual(current['engine_version'], payload['engine_version'])
@@ -44,7 +45,8 @@ class V211XDProfileMigrationTests(unittest.TestCase):
         self.assertEqual(report.source_sha256, payload['source_sha256'])
         self.assertEqual(report.profile.seed, payload['seed'])
         self.assertEqual(json.loads(json.dumps(asdict(report.profile.options))),
-                         {**payload['options'], 'enable_fairy_type': False, 'roll_starter_shiny_in_game': False})
+                         {**payload['options'], 'enable_fairy_type': False, 'roll_starter_shiny_in_game': False,
+                          'guaranteed_capture': False})
         self.assertTrue(report.profile.engine_migration)
 
     def test_old_challenge_codes_still_require_their_exact_engine(self):

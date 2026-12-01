@@ -81,6 +81,12 @@ their seed and chosen rate. There is no unlink switch. XD's wild Poké Spots use
 a separate 5% roll per new encounter by default. Disabling a customization option
 retains native behavior for its encounter scope.
 Levels, EXP, purification and catch-rate multipliers stay at ×1.
+Under **Advanced > Levels and capture**, the catch-rate multiplier and minimum
+adjust the base rate for every catchable Pokémon, including Shadow Lugia and XD's
+wild Poké Spot encounters. The minimum applies after multiplication and the
+result is capped at 255. HP, status and Ball still affect the chance of success.
+Enable **Guaranteed capture (100%)** to make every legal throw succeed with the
+Ball you use. It overrides both base-rate settings and is off in both presets.
 Original legendary Shadow Pokémon keep their species in both presets. Under
 **Advanced > Allowed Pokémon**, **Legendary and Mythical Pokémon** is unchecked
 by default in both games. Randomized starters, Shadows, gifts and XD's Poké Spots

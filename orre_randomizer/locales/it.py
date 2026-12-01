@@ -684,11 +684,12 @@ OPTION_TEXTS = {'readable_stone_names': ('Spazi nei nomi delle pietre',
  'trainer_level_multiplier': ('Livelli degli avversari ×',
                               'Moltiplica i livelli, tra 1 e 100. I Pokémon iniziali e in regalo mantengono '
                               'il loro livello.'),
- 'capture_rate_multiplier': ('Tassi di cattura Ombra ×',
-                             'Moltiplica i tassi di cattura dei 48 Pokémon Ombra, fino a un massimo di 255.'),
- 'minimum_catch_rate': ('Tasso di cattura minimo',
-                        '0: nessun minimo aggiuntivo. Gli altri valori alzano i tassi inferiori a questa '
-                        'soglia.'),
+ 'capture_rate_multiplier': ('Tasso di cattura base ×',
+                             'Moltiplica il tasso base di tutti i Pokémon catturabili, fino a 255. I PS, lo stato e la Poké Ball continuano a influire.'),
+ 'minimum_catch_rate': ('Tasso di cattura base minimo',
+                        'Applica questo minimo dopo il moltiplicatore. Con 0 il minimo è disattivato. Un tasso base di 255 non garantisce la cattura.'),
+ 'guaranteed_capture': ('Cattura garantita (100%)',
+                        'Ogni lancio consentito riesce, indipendentemente da PS, stato e Poké Ball. La Poké Ball lanciata viene consumata.'),
  'randomize_tm_moves': ('Mescola le 50 mosse MT',
                         'Mescola le 50 mosse delle MT con le loro descrizioni. Le otto MN restano '
                         'invariate.'),

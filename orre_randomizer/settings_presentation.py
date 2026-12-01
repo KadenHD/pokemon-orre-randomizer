@@ -71,7 +71,7 @@ def effective_setting_names(options):
         'randomize_trainer_moves','randomize_starter_moves','randomize_gift_moves','randomize_learnsets',
         'randomize_abilities','randomize_stats','enable_fairy_type','randomize_types','randomize_held_items',
         'randomize_tm_moves','randomize_field_items','randomize_shop_items','boss_stronger',
-        'boss_team_variety','custom_shinies','keep_shadow_lugia_after_purification')
+        'boss_team_variety','custom_shinies','keep_shadow_lugia_after_purification','guaranteed_capture')
     selected = {name for name in actions if getattr(options,name)}
     def add(names, condition=True):
         if condition:
@@ -113,8 +113,11 @@ def effective_setting_names(options):
     add(('roll_starter_shiny_in_game',), options.custom_shinies and options.roll_starter_shiny_in_game)
     add(('progressive_levels','early_level_multiplier','mid_level_multiplier','late_level_multiplier'), options.progressive_levels)
     add(('trainer_level_multiplier',), not options.progressive_levels and options.trainer_level_multiplier!=1)
-    for name, neutral in (('experience_multiplier',1),('purification_multiplier',1),('capture_rate_multiplier',1),('minimum_catch_rate',0)):
+    for name, neutral in (('experience_multiplier',1),('purification_multiplier',1)):
         add((name,), getattr(options,name)!=neutral)
+    if not options.guaranteed_capture:
+        add(('capture_rate_multiplier',), options.capture_rate_multiplier != 1)
+        add(('minimum_catch_rate',), options.minimum_catch_rate != 0)
     return [name for name in _FIELDS if name in selected]
 
 

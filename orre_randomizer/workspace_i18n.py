@@ -275,12 +275,6 @@ ROWS = (
      "Elige habilidades presentes en el juego. Superguarda sigue siendo exclusiva de Shedinja.",
      "Sceglie tra le abilità presenti nel gioco. Magidifesa resta esclusiva di Shedinja.",
      "ゲームに存在する特性から選びます。ふしぎなまもりはヌケニン専用のままです。"),
-    ("Multiplie les taux de capture des obscurs, jusqu’à un maximum de 255.",
-     "Multiplies Shadow Pokémon catch rates, up to a maximum of 255.",
-     "Multipliziert die Fangraten der Crypto-Pokémon bis zu einem Maximum von 255.",
-     "Multiplica los índices de captura de los Pokémon oscuros hasta un máximo de 255.",
-     "Moltiplica i tassi di cattura dei Pokémon Ombra fino a un massimo di 255.",
-     "ダークポケモンの捕獲率を最大255まで倍増します。"),
 )
 
 ROWS += (

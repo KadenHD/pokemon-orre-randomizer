@@ -7,7 +7,6 @@ from __future__ import annotations
 
 from dataclasses import replace
 from functools import lru_cache
-import math
 import struct
 
 from .analyze_game import FormatError, parse_dol, u32
@@ -274,15 +273,6 @@ def apply_rel_rules(original: bytes, current: bytes, seed: str, options, *, allo
             struct.pack_into(">H", output, pos + 0x12, new)
             allowed.update((pos + 0x12, pos + 0x13))
             items.append({"index": row["index"], "before": old_item, "after": new})
-    catches = []
-    for row in source_plan["shadow_changes"]:
-        pos = tables["shadow"]["offset"] + row["shadow_id"] * tables["shadow"]["stride"]
-        before = original[pos]
-        new = min(255, max(options.minimum_catch_rate, 1, math.floor(before * options.capture_rate_multiplier + 0.5)))
-        if new != before:
-            output[pos] = new
-            allowed.add(pos)
-            catches.append({"shadow_id": row["shadow_id"], "before": before, "after": new})
     result = bytes(output)
     actual = {i for i, (a, b) in enumerate(zip(current, result)) if a != b}
     if actual - allowed:
@@ -294,7 +284,7 @@ def apply_rel_rules(original: bytes, current: bytes, seed: str, options, *, allo
         if len({families[p] for p in picks}) != 48:
             raise FormatError("filtered shadow pool did not preserve 48 unique families")
     summary.update(trainer_move_edits=move_edits, protected_move_records=protected,
-                   trainer_level_edits=levels, held_item_edits=items, capture_edits=catches,
+                   trainer_level_edits=levels, held_item_edits=items,
                    changed_bytes=len(actual), all_advanced_changes_whitelisted=True)
     return result, summary
 

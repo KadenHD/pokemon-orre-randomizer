@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.1.11 - 2026-12-01
+
+- Apply the base catch-rate multiplier and minimum to all catchable Pokémon in both games, including Shadow Lugia and wild Poké Spot encounters.
+- Add **Guaranteed capture (100%)** in Advanced settings for both games. It is off by default. When enabled, each legal throw succeeds with the Ball used.
+- Clarify that 255 is the base catch-rate cap. HP, status and Ball still affect the odds with the regular catch formula.
+
 ## 2.1.10 - 2026-11-30
 
 - Give Shadow Mew and shiny Shadow Mew a consistent coat color, including the tail. Update their portraits and Colosseum DNA artwork.

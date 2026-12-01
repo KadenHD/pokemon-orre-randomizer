@@ -629,6 +629,23 @@ class GuiTests(unittest.TestCase):
         self.assertTrue(self.window.create_button.isVisible())
         self.assertFalse(self.window.cancel_button.isEnabled())
 
+    def test_guaranteed_capture_overrides_rates_without_erasing_them(self):
+        for xd in (False, True):
+            with self.subTest(xd=xd):
+                (self.window.show_xd if xd else self.window.show_colosseum)()
+                panel = self.window.xd if xd else self.window
+                fields = panel.controls if xd else panel.rule_fields
+                check = panel.controls["guaranteed_capture"] if xd else panel.rule_checks["guaranteed_capture"]
+                self.assertFalse(check.isChecked())
+                fields["minimum_catch_rate"].setValue(100)
+                check.setChecked(True)
+                self.assertTrue(panel.current_options().guaranteed_capture)
+                for name in ("capture_rate_multiplier", "minimum_catch_rate"):
+                    self.assertFalse(fields[name].isEnabled())
+                check.setChecked(False)
+                self.assertTrue(fields["minimum_catch_rate"].isEnabled())
+                self.assertEqual(panel.current_options().minimum_catch_rate, 100)
+
     def test_profile_import_export_restores_rules_seed_and_preserves_paths(self):
         from orre_randomizer.options import Options
         original = self.window.current_options()

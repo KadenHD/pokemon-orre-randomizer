@@ -656,7 +656,7 @@ class RealV210ProfileMigrationTests(unittest.TestCase):
             with self.subTest(profile=name):
                 result = parser(encoded(payload))
                 self.assertEqual(option_values(result.options), {**payload['options'], 'enable_fairy_type': False,
-                                                                  'roll_starter_shiny_in_game': False})
+                                                                  'roll_starter_shiny_in_game': False, 'guaranteed_capture': False})
                 self.assertEqual(result.seed, payload['seed'])
                 self.assertEqual(result.source_engine_version, payload['engine_version'])
                 self.assertTrue(result.engine_migration)
@@ -674,7 +674,7 @@ class RealV210ProfileMigrationTests(unittest.TestCase):
             with self.subTest(game=name):
                 report = profiles.parse_creation_report(encoded(payload), is_xd=name == 'xd')
                 self.assertEqual(option_values(report.profile.options), {**payload['options'], 'enable_fairy_type': False,
-                                                                          'roll_starter_shiny_in_game': False})
+                                                                          'roll_starter_shiny_in_game': False, 'guaranteed_capture': False})
                 self.assertEqual(report.profile.seed, payload['seed'])
                 self.assertEqual(report.region.game_id, payload['game_id'])
                 self.assertEqual(report.source_sha256, payload['source_sha256'])

@@ -40,6 +40,8 @@ PREVIOUS_DEOXYS_ENGINE = "saved-deoxys-forms-v29"
 PREVIOUS_XD_DEOXYS_ENGINE = "xd-saved-deoxys-forms-v21"
 PREVIOUS_XD_FAIRY_ENGINE = "xd-fairy-type-v22"
 PREVIOUS_FAIRY_ENGINE = "fairy-type-v30"
+PREVIOUS_XD_STARTER_SHINY_ENGINE = "xd-starter-shiny-roll-v23"
+PREVIOUS_STARTER_SHINY_ENGINE = "starter-shiny-roll-v31"
 LUGIA_APPEARANCE_APP_VERSION = "1.2.20"
 # Both schemas were exported with the same engine version. Only the complete
 # historical bundle may be absent; a partial bundle is a malformed profile.
@@ -186,9 +188,13 @@ def _parse_configuration(payload: dict, *, report_region: Region | None = None) 
               and payload["engine_version"] == LEGACY_ENGINE_VERSION)
     previous = (payload["app_version"] == PREVIOUS_APP_VERSION
                 and payload["engine_version"] == PREVIOUS_ENGINE_VERSION)
+    shiny_policy_engines = (ENGINE_VERSION, PREVIOUS_STARTER_SHINY_ENGINE)
+    fairy_engines = (*shiny_policy_engines, PREVIOUS_FAIRY_ENGINE)
     current_engine = (payload["app_version"] in (LUGIA_APPEARANCE_APP_VERSION, "1.2.21", "1.2.22", "1.2.23",
-                                               "1.2.24", "1.2.25", "1.2.26", "2.0.0", "2.0.1", "2.0.2", "2.0.3", "2.0.4", "2.0.5", "2.0.6", "2.1.0", "2.1.1", "2.1.2", "2.1.3", "2.1.4", "2.1.5", "2.1.6", "2.1.7", "2.1.8", __version__)
-                      and payload["engine_version"] in (ENGINE_VERSION, PREVIOUS_FAIRY_ENGINE, PREVIOUS_DEOXYS_ENGINE, PREVIOUS_NATURAL_MOVES_ENGINE, PREVIOUS_MOVE_MODES_ENGINE, PREVIOUS_PRESERVED_ENGINE,
+                                               "1.2.24", "1.2.25", "1.2.26", "2.0.0", "2.0.1", "2.0.2", "2.0.3", "2.0.4", "2.0.5", "2.0.6",
+                                               "2.1.0", "2.1.1", "2.1.2", "2.1.3", "2.1.4", "2.1.5", "2.1.6", "2.1.7", "2.1.8",
+                                               "2.1.9", "2.1.10", __version__)
+                      and payload["engine_version"] in (*fairy_engines, PREVIOUS_DEOXYS_ENGINE, PREVIOUS_NATURAL_MOVES_ENGINE, PREVIOUS_MOVE_MODES_ENGINE, PREVIOUS_PRESERVED_ENGINE,
                                                         PREVIOUS_PROPERTIES_ENGINE))
     previous_lugia = (payload["app_version"] in CURRENT_APP_VERSIONS
                       and payload["engine_version"] == PREVIOUS_LUGIA_ENGINE)
@@ -227,9 +233,12 @@ def _parse_configuration(payload: dict, *, report_region: Region | None = None) 
         raise UserError("Ce profil ne correspond pas aux versions prises en charge de Colosseum.")
     values = payload["options"]
     expected_fields = {item.name for item in fields(Options)}
-    current_shiny_policy = payload["engine_version"] == ENGINE_VERSION
-    legacy_properties = payload["engine_version"] not in (ENGINE_VERSION, PREVIOUS_FAIRY_ENGINE, PREVIOUS_DEOXYS_ENGINE, PREVIOUS_NATURAL_MOVES_ENGINE, PREVIOUS_MOVE_MODES_ENGINE, PREVIOUS_PRESERVED_ENGINE)
-    legacy_fairy = payload["engine_version"] not in (ENGINE_VERSION, PREVIOUS_FAIRY_ENGINE)
+    if (payload["engine_version"] != ENGINE_VERSION
+            and not (type(values) is dict and values.get("guaranteed_capture") is False)):
+        expected_fields.remove("guaranteed_capture")
+    current_shiny_policy = payload["engine_version"] in shiny_policy_engines
+    legacy_properties = payload["engine_version"] not in (*fairy_engines, PREVIOUS_DEOXYS_ENGINE, PREVIOUS_NATURAL_MOVES_ENGINE, PREVIOUS_MOVE_MODES_ENGINE, PREVIOUS_PRESERVED_ENGINE)
+    legacy_fairy = payload["engine_version"] not in fairy_engines
     if not current_shiny_policy and not (type(values) is dict and values.get("roll_starter_shiny_in_game") is False):
         expected_fields.remove("roll_starter_shiny_in_game")
     if legacy_fairy:
@@ -341,7 +350,8 @@ def parse_xd_profile(data: bytes, *, report=False) -> Profile:
         raise UserError("Profil trop volumineux : la limite est de 64 Ko." if not report
                         else "Rapport trop volumineux : la limite est de 32 Mio.")
     invalid = "Ce fichier ne contient pas de réglages Pokémon XD compatibles."
-    fairy_engines = (xd.VERSION, PREVIOUS_XD_FAIRY_ENGINE)
+    shiny_policy_engines = (xd.VERSION, PREVIOUS_XD_STARTER_SHINY_ENGINE)
+    fairy_engines = (*shiny_policy_engines, PREVIOUS_XD_FAIRY_ENGINE)
     property_engines = (*fairy_engines, PREVIOUS_XD_DEOXYS_ENGINE, PREVIOUS_XD_CAPTURE_ENGINE, PREVIOUS_XD_NATURAL_MOVES_ENGINE,
                         PREVIOUS_XD_MOVE_MODES_ENGINE, PREVIOUS_XD_WEATHER_ENGINE, PREVIOUS_XD_PRESERVED_ENGINE)
     recent_engines = (*property_engines, PREVIOUS_XD_PROPERTIES_ENGINE)
@@ -369,7 +379,10 @@ def parse_xd_profile(data: bytes, *, report=False) -> Profile:
         options = payload["options"]
         seed = payload["seed"]
         expected = {item.name for item in fields(xd.XDOptions)}
-        current_shiny_policy = payload["engine_version"] == xd.VERSION
+        if (payload["engine_version"] != xd.VERSION
+                and not (type(options) is dict and options.get("guaranteed_capture") is False)):
+            expected.remove("guaranteed_capture")
+        current_shiny_policy = payload["engine_version"] in shiny_policy_engines
         if not current_shiny_policy and not (type(options) is dict and options.get("roll_starter_shiny_in_game") is False):
             expected.remove("roll_starter_shiny_in_game")
         legacy_fairy = payload["engine_version"] not in fairy_engines

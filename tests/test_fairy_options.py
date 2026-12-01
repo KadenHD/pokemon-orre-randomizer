@@ -79,6 +79,7 @@ class FairyOptionTests(unittest.TestCase):
             values = asdict(restored.options)
             values.pop('enable_fairy_type')
             self.assertIs(values.pop('roll_starter_shiny_in_game'), False)
+            self.assertIs(values.pop('guaranteed_capture'), False)
             self.assertEqual(json.loads(json.dumps(values)), historical['options'])
             self.assertEqual(restored.source_engine_version, historical['engine_version'])
             self.assertTrue(restored.engine_migration)

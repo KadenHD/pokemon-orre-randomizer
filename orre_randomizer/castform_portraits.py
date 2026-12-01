@@ -15,7 +15,7 @@ from collections.abc import Mapping
 
 from .castform_layouts import LAYOUTS
 from .engine.analyze_game import FormatError, parse_dol, u32
-from .engine.dol_regions import dol_layout
+from .engine.dol_text import reserve_dol_text as _reservation
 from .engine.gift_move_hooks import TEXT_TO_RAM, _arena_guard, branch
 from .engine.shiny_rules import _Code
 
@@ -154,41 +154,6 @@ def _descriptor_stub(address, fallback, *, game, replay, crop=False, shiny_resou
                                           resource(i)) for i in range(6)))
         payload.extend(bytes(-len(payload) % 32))
     return bytes(payload)
-
-
-def _reservation(original, current, game_id):
-    text_base = 0x800030A0 if game_id.startswith("GXX") else TEXT_TO_RAM
-    if game_id.startswith("GC6"):
-        region = dol_layout(original)
-        ram, setter, store = region.section_ram, region.set_arena_lo, region.arena_lo_store
-    else:
-        from .xd_battle_rules import ARENA
-        ram, setter, store = ARENA[game_id]
-    offset = (len(original) + 31) & ~31
-    size = u32(current, 0x98)
-    header = (8, 0x50, 0x98)
-    if (len(current) < len(original) or any(u32(original, p) for p in header)
-            or any(current[p:p + 4] != original[p:p + 4]
-                   for p in range(0, 0x100, 4) if p not in header)
-            or u32(original, setter - text_base) != store):
-        raise FormatError("unexpected Castform DOL reservation")
-    if size:
-        if ((u32(current, 8), u32(current, 0x50)) != (offset, ram)
-                or size % 32 or offset + size != len(current)
-                or current[offset:offset + 32] != _arena_guard(ram + size, store)
-                or u32(current, setter - text_base) != branch(setter, ram)):
-            raise FormatError("invalid existing Castform DOL reservation")
-        code = bytearray(current[offset:])
-    else:
-        if (len(current) != len(original) or u32(current, 8) or u32(current, 0x50)
-                or u32(current, setter - text_base) != store):
-            raise FormatError("invalid initial Castform DOL reservation")
-        code = bytearray(32)
-    descriptor = parse_dol(original)
-    if (descriptor["bss_ram_address"] + descriptor["bss_size"] > ram
-            or any(s["ram_address"] + s["size"] > ram for s in descriptor["sections"])):
-        raise FormatError("Castform code overlaps native memory")
-    return offset, ram, setter, store, code
 
 
 def install_castform_portraits(original: bytes, current: bytes, game_id: str, *, shiny_resources=None):
